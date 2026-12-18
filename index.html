@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141619" />
+  <title>Outreach — Spatial Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-soft: rgba(255, 255, 255, 0.13);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+      --text: #ffffff;
+      --text-2: rgba(255, 255, 255, 0.74);
+      --text-3: rgba(255, 255, 255, 0.50);
+      --blue: #0a84ff;
+      --blue-glow: rgba(10, 132, 255, 0.44);
+      --green: #30d158;
+      --amber: #ffd60a;
+      --red: #ff453a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+      background-color: #141619;
+      background-image:
+        linear-gradient(180deg, rgba(12, 14, 18, 0.38) 0%, rgba(12, 14, 18, 0.56) 100%),
+        url('./assets/backdrop.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace; }
+
+    /* Shared visionOS Frosted Glass */
+    .glass-shell {
+      background: linear-gradient(145deg, rgba(126, 134, 148, 0.36), rgba(56, 62, 74, 0.44));
+      backdrop-filter: blur(36px) saturate(165%);
+      -webkit-backdrop-filter: blur(36px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        var(--glass-highlight),
+        0 28px 64px rgba(0, 0, 0, 0.52),
+        0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .glass-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+      border: 1px solid var(--glass-border-soft);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 8px 24px rgba(0, 0, 0, 0.18);
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card-bright {
+      background: linear-gradient(160deg, rgba(226, 234, 246, 0.30), rgba(164, 176, 194, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 24px rgba(0, 0, 0, 0.18);
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Mobile Header (hidden on desktop) */
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      background: rgba(20, 23, 28, 0.72);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Desktop Spatial Stage */
+    .stage {
+      position: relative;
+      z-index: 1;
+      max-width: 1460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 24px 22px 96px;
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) 298px;
+      gap: 18px;
+      align-items: center;
+    }
+
+    /* Far-Left Floating Pill Sidebar */
+    .side-pill {
+      border-radius: 999px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .side-icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .side-icon-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .side-icon-btn.active {
+      background: rgba(255, 255, 255, 0.28);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    }
+    .side-icon-btn svg { width: 18px; height: 18px; stroke-width: 1.8; }
+
+    /* Center Main Spatial Window */
+    .main-window {
+      border-radius: 34px;
+      padding: 16px;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+    }
+    .view-panel { display: none; flex: 1; }
+    .view-panel.active { display: block; }
+
+    /* Bento Grid */
+    .bento { display: grid; grid-template-columns: 274px minmax(0, 1fr); gap: 14px; height: 100%; }
+    .bento-left { display: flex; flex-direction: column; gap: 14px; }
+    .bento-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .bento-bottom-row { display: grid; grid-template-columns: 1.05fr 0.85fr 1.25fr; gap: 14px; flex: 1; }
+
+    /* Functional iOS Switch */
+    .ios-switch {
+      width: 40px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 0;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-switch.on { background: var(--blue); }
+    .ios-switch.on::after { transform: translateX(16px); }
+
+    /* Card 1: Interactive Circular Batch Dial */
+    .dial-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(10, 132, 255, 0.22), transparent 60%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-title-row { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .status-dot.amber { background: var(--amber); }
+    .card-sub { font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
+
+    .dial-wrap {
+      position: relative;
+      width: 176px;
+      height: 158px;
+      margin: 2px auto 0;
+      user-select: none;
+      touch-action: none;
+    }
+    .dial-svg { width: 176px; height: 158px; overflow: visible; cursor: pointer; touch-action: none; }
+    .dial-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 6px;
+      pointer-events: none;
+    }
+    .dial-input {
+      width: 84px;
+      background: transparent;
+      border: 0;
+      color: #fff;
+      text-align: center;
+      font: inherit;
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      pointer-events: auto;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .dial-input::-webkit-inner-spin-button, .dial-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .dial-unit { font-size: 11px; color: var(--text-2); margin-top: 4px; }
+
+    .dial-steppers {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-top: -12px;
+      position: relative;
+      z-index: 2;
+    }
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .step-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .dial-bounds { display: flex; justify-content: center; gap: 48px; font-size: 11px; color: var(--text-3); }
+
+    .action-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+    .action-tile {
+      min-height: 54px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff;
+      border-radius: 16px;
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .action-tile:hover { background: rgba(255, 255, 255, 0.20); }
+    .action-tile.primary {
+      background: var(--blue);
+      border-color: rgba(255, 255, 255, 0.30);
+      box-shadow: 0 6px 18px var(--blue-glow);
+    }
+    .action-tile svg { width: 16px; height: 16px; }
+
+    /* Card 2: Custom Batch Slider */
+    .slider-card { padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; }
+    .slider-group { display: flex; flex-direction: column; gap: 6px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-2); }
+    .vision-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #5ac8fa 0%, #0a84ff 55%, #5e5ce6 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    .vision-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      border: 2px solid var(--blue);
+    }
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; background: #fff; transition: width 0.25s ease; }
+
+    /* Card 3: Active Schedules Summary (Zero fake switches) */
+    .auto-mini-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 10.5px;
+      color: var(--text-2);
+    }
+
+    /* Hero Top Card: Live Gmail Queue Stage */
+    .hero-stage {
+      border-radius: 26px;
+      padding: 16px;
+      min-height: 274px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(ellipse 80% 70% at 70% 10%, rgba(164, 186, 214, 0.20), transparent 60%),
+        linear-gradient(165deg, rgba(210, 220, 234, 0.18), rgba(60, 68, 82, 0.30));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #111;
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+    .live-dot.connected { background: var(--green); }
+
+    .telemetry-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tel-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(18, 22, 28, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11.5px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hero-queue-list {
+      margin: 12px 0;
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .hero-queue-list::-webkit-scrollbar { width: 4px; }
+    .hero-queue-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
+
+    .q-item {
+      border-radius: 14px;
+      background: rgba(14, 18, 24, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .q-item.selected { background: rgba(10, 132, 255, 0.22); border-color: rgba(10, 132, 255, 0.55); }
+    .q-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1.2fr) minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .q-chk-wrap { display: grid; place-items: center; width: 28px; height: 28px; }
+    .q-subj { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .q-email { font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .q-date { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+    .q-preview {
+      padding: 0 12px 10px 44px;
+      font-size: 11.5px;
+      color: var(--text-2);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 8px;
+    }
+
+    .hero-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .seg-pills {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(18, 22, 28, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .seg-pill {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .seg-pill.active { background: rgba(255, 255, 255, 0.94); color: #111; font-weight: 600; }
+    .hero-search {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(16, 20, 26, 0.48);
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      width: 210px;
+    }
+    .hero-search::placeholder { color: var(--text-3); }
+    .hero-search:focus { outline: none; border-color: rgba(255, 255, 255, 0.46); }
+
+    /* Bottom Card 1: Queue Ring + One-Tap Capsule Send */
+    .batch-card { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .big-stat-ring { margin: 2px auto; position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+    .big-stat-ring-text { position: absolute; text-align: center; }
+    .capsule-bar {
+      height: 44px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+    .capsule-fill { position: absolute; inset: 0 auto 0 0; background: rgba(255, 255, 255, 0.90); border-radius: 15px; transition: width 0.25s ease; }
+    .capsule-bar span { position: relative; z-index: 1; font-size: 12px; font-weight: 600; }
+
+    /* Bottom Card 2: Stacked Mini Cards */
+    .stacked-col { display: flex; flex-direction: column; gap: 14px; }
+    .mini-stat-card { padding: 15px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .mini-big { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin-top: 6px; }
+    .doc-card {
+      padding: 15px 16px;
+      flex: 1.1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 80% 90%, rgba(10, 132, 255, 0.24), transparent 60%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.06));
+    }
+
+    /* Bottom Card 3: Capsule Bar Chart */
+    .bars-card { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .capsule-chart {
+      display: grid;
+      grid-template-columns: 28px repeat(5, 1fr);
+      align-items: end;
+      gap: 8px;
+      height: 150px;
+      padding-top: 26px;
+    }
+    .y-axis { height: 100%; display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; color: var(--text-3); padding-bottom: 18px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; position: relative; cursor: pointer; }
+    .bar-pill {
+      width: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .bar-col.active .bar-pill, .bar-col:hover .bar-pill {
+      background: linear-gradient(180deg, #329aff 0%, #0a84ff 100%);
+      box-shadow: 0 6px 20px var(--blue-glow);
+    }
+    .bar-callout {
+      position: absolute;
+      top: -24px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #111;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+    .bar-col.active .bar-callout, .bar-col:hover .bar-callout { opacity: 1; transform: translateY(0); }
+    .bar-lbl { font-size: 10.5px; color: var(--text-2); }
+
+    /* Right Floating Meetings & Briefs Panel */
+    .messages-panel {
+      border-radius: 30px;
+      padding: 18px 15px;
+      min-height: 600px;
+      max-height: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; gap: 8px; }
+    .msg-head h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+    .circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .circle-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .msg-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+    .msg-item {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.08));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .avatar.meeting { background: linear-gradient(135deg, #30d158, #147a38); }
+    .avatar.newlead { background: linear-gradient(135deg, #329aff, #0a60cc); }
+    .msg-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg-snippet { font-size: 11px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+    .msg-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .msg-time { font-size: 10px; color: var(--text-3); white-space: nowrap; }
+    .msg-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+
+    /* Bottom Floating Glass Dock (Desktop + Mobile iOS Tab Bar) */
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      border-radius: 999px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: calc(100vw - 20px);
+    }
+    .dock-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .dock-btn svg { width: 15px; height: 15px; display: none; }
+    .dock-btn.active { background: rgba(255, 255, 255, 0.94); color: #111; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24); }
+    .dock-btn[data-nav="meetings"] { display: none; }
+    .dock-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+      margin-left: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .profile-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .mini-profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Subviews */
+    .subview-pad { padding: 10px; display: flex; flex-direction: column; gap: 14px; }
+    .glass-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(12, 16, 22, 0.50);
+      color: #fff;
+      font: inherit;
+      font-size: 13px;
+    }
+    .glass-input:focus { outline: none; border-color: var(--blue); }
+    .pill-btn {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.primary { background: var(--blue); border-color: rgba(255,255,255,0.28); }
+
+    /* Modal & Toast */
+    .modal-bg { position: fixed; inset: 0; background: rgba(8, 10, 14, 0.66); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: 100%; max-width: 460px; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .modal-row { padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #111;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      display: none;
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+
+    /* Tablet */
+    @media (max-width: 1220px) {
+      .stage { grid-template-columns: 56px minmax(0, 1fr); }
+      .messages-panel { grid-column: 1 / -1; min-height: 280px; max-height: 360px; }
+    }
+
+    /* Mobile First Experience (< 900px) */
+    @media (max-width: 900px) {
+      body { background-attachment: scroll; }
+      .mobile-header { display: flex; }
+      .stage {
+        grid-template-columns: 1fr;
+        padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+        min-height: auto;
+        align-items: start;
+      }
+      .side-pill { display: none; }
+      .messages-panel { display: none; }
+      .main-window { border-radius: 26px; padding: 12px; min-height: auto; }
+      .bento { grid-template-columns: 1fr; gap: 12px; }
+      .bento-bottom-row { grid-template-columns: 1fr; gap: 12px; }
+      .stacked-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .hero-stage { min-height: auto; padding: 14px; }
+      .hero-search { width: 100%; }
+      .q-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
+      .q-email { display: none; }
+
+      /* Mobile Floating iOS Tab Bar */
+      .bottom-dock {
+        width: calc(100vw - 20px);
+        justify-content: space-between;
+        padding: 6px;
+        border-radius: 26px;
+      }
+      .dock-btn {
+        flex: 1;
+        flex-direction: column;
+        gap: 3px;
+        padding: 8px 4px;
+        font-size: 10.5px;
+        border-radius: 20px;
+      }
+      .dock-btn svg { display: block; }
+      .dock-btn[data-nav="meetings"] { display: inline-flex; }
+      .dock-avatar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Sticky Header -->
+  <header class="mobile-header">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <div class="mini-profile-avatar" style="width:30px; height:30px;"><img src="./assets/avatar.jpg" alt="Profile" class="profile-img" /></div>
+      <span id="mob-dot" class="status-dot amber"></span>
+      <span style="font-size:15px; font-weight:600; letter-spacing:-0.015em;">Outreach</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="mob-est" class="mono tabular" style="font-size:11px; color:var(--text-2);">EST --:--</span>
+      <button id="btn-mob-sync" class="pill-btn" style="min-height:32px; padding:0 12px; font-size:11.5px;">Sync</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <!-- Far-Left Floating Pill Navigation (Desktop) -->
+    <aside class="glass-shell side-pill" aria-label="Quick Navigation">
+      <button class="side-icon-btn active" data-nav="overview" title="Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      </button>
+      <button class="side-icon-btn" data-nav="queue" title="Queue & Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="side-icon-btn" data-nav="schedule" title="Schedule">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      </button>
+      <button class="side-icon-btn" id="btn-sync-side" title="Sync Gmail & Doc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      </button>
+      <button class="side-icon-btn" data-nav="connect" title="Connect">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v3m0 12v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M3 12h3m12 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </aside>
+
+    <!-- Center Spatial Glass Window -->
+    <main class="glass-shell main-window">
+      <!-- ==================== OVERVIEW / BENTO ==================== -->
+      <section id="view-overview" class="view-panel active">
+        <div class="bento">
+          <div class="bento-left">
+            <!-- Hero Circular Batch Dial -->
+            <div class="glass-card dial-card">
+              <div class="card-top">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div class="mini-profile-avatar"><img src="./assets/avatar.jpg" alt="Nahidul Islam Rahan" class="profile-img" /></div>
+                  <div>
+                    <div class="card-title-row">
+                      <span id="dial-status-dot" class="status-dot amber"></span>
+                      <span>Batch Sender</span>
+                    </div>
+                    <div class="card-sub">rahanul052@gmail.com</div>
+                  </div>
+                </div>
+                <button id="sw-autosync" class="ios-switch on" aria-label="Toggle 60 second auto sync" title="60s Auto-Sync"></button>
+              </div>
+
+              <div class="dial-wrap" id="dial-wrap">
+                <svg class="dial-svg" id="dial-svg" viewBox="0 0 176 158">
+                  <defs>
+                    <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <path id="dial-track" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="8" stroke-linecap="round" />
+                  <path id="dial-arc" fill="none" stroke="#0a84ff" stroke-width="8" stroke-linecap="round" filter="url(#glow)" />
+                  <circle id="dial-thumb" r="9.5" fill="#0a84ff" stroke="#ffffff" stroke-width="2.5" />
+                </svg>
+                <div class="dial-center tabular">
+                  <input id="dial-input" type="number" min="1" max="250" value="20" class="dial-input tabular" aria-label="Custom number of drafts to send" />
+                  <div class="dial-unit">Drafts to Send</div>
+                </div>
+              </div>
+
+              <div class="dial-steppers">
+                <button id="btn-dial-minus" class="step-btn" aria-label="Decrease">−</button>
+                <button id="btn-dial-plus" class="step-btn" aria-label="Increase">+</button>
+              </div>
+              <div class="dial-bounds tabular">
+                <span>1</span>
+                <span id="dial-max-lbl">207</span>
+              </div>
+
+              <div class="action-tiles">
+                <button id="btn-trigger-send" class="action-tile primary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                  <span>Send Now</span>
+                </button>
+                <button id="btn-sync-now" class="action-tile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/></svg>
+                  <span>Sync</span>
+                </button>
+                <button id="btn-select-dial" class="action-tile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <span>Select</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Batch Slider & Live Progress -->
+            <div class="glass-card slider-card">
+              <div class="slider-group">
+                <div class="slider-head tabular">
+                  <span>Custom Batch Size</span>
+                  <strong id="lbl-slider-batch">20 drafts</strong>
+                </div>
+                <input id="rng-batch" type="range" min="1" max="207" value="20" class="vision-range" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head tabular">
+                  <span>Batch 2 Completion</span>
+                  <strong id="lbl-progress-pct">19%</strong>
+                </div>
+                <div class="progress-track"><div id="progress-fill" class="progress-fill" style="width:19%;"></div></div>
+              </div>
+            </div>
+
+            <!-- Active Background Schedules Summary -->
+            <div class="glass-card auto-mini-card">
+              <div>
+                <div class="card-title-row">Background Autopilot</div>
+                <div class="card-sub">Meeting-only escalation active</div>
+              </div>
+              <div class="chip-row">
+                <span class="mini-chip">4h Reply AI</span>
+                <span class="mini-chip">7PM Doc #201+</span>
+                <span class="mini-chip">8:30PM Send 20</span>
+              </div>
+              <div id="lbl-last-sync" style="font-size:11px; color:var(--text-3);">Snapshot: Dec 18, 2026</div>
+            </div>
+          </div>
+
+          <div class="bento-right">
+            <!-- Top Live Gmail Queue Stage -->
+            <div class="hero-stage">
+              <div class="hero-top">
+                <div class="live-pill">
+                  <span id="hero-live-dot" class="live-dot"></span>
+                  <span id="hero-live-label">Bridge Offline</span>
+                </div>
+                <div class="telemetry-pills tabular">
+                  <span class="tel-pill"><strong id="t-drafts">207</strong> Drafts</span>
+                  <span class="tel-pill"><strong id="t-sent">49</strong> Sent</span>
+                  <span class="tel-pill"><strong id="t-new">0</strong> Doc #201+</span>
+                  <span class="tel-pill" id="t-est">EST --:--</span>
+                </div>
+              </div>
+
+              <div id="hero-queue-list" class="hero-queue-list"></div>
+
+              <div class="hero-bottom">
+                <div class="seg-pills">
+                  <button class="seg-pill active" data-qtab="all">All Drafts</button>
+                  <button class="seg-pill" data-qtab="selected">Selected (<span id="sel-count-tab">0</span>)</button>
+                </div>
+                <input id="q-search" type="text" class="hero-search" placeholder="Filter business or email..." />
+              </div>
+            </div>
+
+            <!-- Bottom 3 Cards Row -->
+            <div class="bento-bottom-row">
+              <!-- Card 1: Queue Ring + One-Tap Capsule Send -->
+              <div class="glass-card-bright batch-card">
+                <div>
+                  <div class="card-title-row">Gmail Queue</div>
+                  <div class="card-sub tabular" id="lbl-weekdays-left">11 weekdays left</div>
+                </div>
+                <div class="big-stat-ring">
+                  <svg id="queue-ring-svg" viewBox="0 0 112 112" width="112" height="112"></svg>
+                  <div class="big-stat-ring-text tabular">
+                    <div id="ring-drafts-val" style="font-size:24px; font-weight:700;">207</div>
+                    <div style="font-size:10.5px; color:var(--text-2);">Ready</div>
+                  </div>
+                </div>
+                <div class="capsule-bar" id="btn-capsule-send" title="Send selected or dial batch">
+                  <div id="capsule-fill" class="capsule-fill" style="width: 68%;"></div>
+                  <span style="color:#111;">Send Batch</span>
+                  <span id="capsule-count" class="tabular" style="color:var(--text);">20</span>
+                </div>
+              </div>
+
+              <!-- Card 2: Stacked Live Clock + Google Doc Monitor -->
+              <div class="stacked-col">
+                <div class="glass-card mini-stat-card">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:12px; color:var(--text-2);">US Window</span>
+                    <span style="font-size:10.5px; color:var(--text-3);">EST</span>
+                  </div>
+                  <div id="card-est-clock" class="mini-big tabular">--:--</div>
+                  <div style="font-size:11px; color:var(--text-3);" id="card-bdt-clock">BDT --:--</div>
+                </div>
+
+                <div class="glass-card doc-card">
+                  <div class="card-top">
+                    <div>
+                      <div style="font-size:12.5px; font-weight:600;">Leads Doc</div>
+                      <div style="font-size:11px; color:var(--text-2);">Batch 2 (#201+)</div>
+                    </div>
+                    <a href="https://docs.google.com/document/d/1LYxdLrOM8QylD29Z-Is7TTRINHBtzd2daz0OqTVd0G8/edit?tab=t.0" target="_blank" rel="noopener noreferrer" class="circle-btn" style="text-decoration:none;" title="Open Google Doc">↗</a>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px;">
+                    <span class="live-pill" style="padding:3px 9px; font-size:10.5px;"><span class="live-dot connected"></span>Watching</span>
+                    <span class="tabular" style="font-size:18px; font-weight:700;" id="card-new-leads">+0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Capsule Bar Chart -->
+              <div class="glass-card bars-card">
+                <div class="card-top">
+                  <div>
+                    <div class="card-title-row">Send Volume</div>
+                    <div class="card-sub">Weekday pace</div>
+                  </div>
+                  <div class="seg-pills" style="padding:2px;">
+                    <button class="seg-pill active" data-chartmode="week" style="padding:4px 10px; font-size:10.5px;">Week</button>
+                    <button class="seg-pill" data-chartmode="rem" style="padding:4px 10px; font-size:10.5px;">Queue</button>
+                  </div>
+                </div>
+                <div id="capsule-chart" class="capsule-chart tabular"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FULL QUEUE VIEW ==================== -->
+      <section id="view-queue" class="view-panel">
+        <div class="subview-pad">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <h2 style="font-size:18px; font-weight:600;">Live Gmail Drafts</h2>
+              <p style="font-size:12px; color:var(--text-2);">Tap any row to preview the email, or check boxes to send live.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; width:100%; max-width:460px;">
+              <input id="full-q-search" type="text" class="hero-search" style="flex:1; min-width:140px;" placeholder="Search drafts..." />
+              <button id="btn-full-select-dial" class="pill-btn">Select <span id="full-dial-n">20</span></button>
+              <button id="btn-full-send" class="pill-btn primary">Send (<span id="full-sel-n">0</span>)</button>
+            </div>
+          </div>
+          <div id="full-queue-container" style="display:flex; flex-direction:column; gap:8px; max-height:480px; overflow-y:auto;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MOBILE MEETINGS VIEW ==================== -->
+      <section id="view-meetings" class="view-panel">
+        <div class="subview-pad">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <h2 style="font-size:18px; font-weight:600;">Meetings &amp; Briefs</h2>
+              <p style="font-size:12px; color:var(--text-2);">Only meeting-ready clients need you.</p>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-2);">
+              <span>Meetings</span>
+              <button id="sw-meetings-mob" class="ios-switch" aria-label="Filter meetings only"></button>
+            </label>
+          </div>
+          <div id="mob-msg-list" class="msg-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCHEDULE VIEW ==================== -->
+      <section id="view-schedule" class="view-panel">
+        <div class="subview-pad">
+          <div>
+            <h2 style="font-size:18px; font-weight:600;">Background Schedules</h2>
+            <p style="font-size:12px; color:var(--text-2);">These keep running automatically even when you send manually.</p>
+          </div>
+          <div class="glass-card" style="padding:16px;">
+            <div class="card-title-row"><span class="status-dot"></span>Handle replies (Meetings-only escalation)</div>
+            <div class="card-sub">Every ~4 hours · Autonomous</div>
+            <p style="font-size:12px; color:var(--text-2); margin-top:8px;">Handles routine questions, free sample clip requests, and opt-outs automatically. Only involves you when a client wants to fix a meeting.</p>
+          </div>
+          <div class="glass-card" style="padding:16px;">
+            <div class="card-title-row"><span class="status-dot"></span>Draft all new Doc leads (#201+)</div>
+            <div class="card-sub">Daily ~7:00 PM BDT · Starts Dec 19, 2026</div>
+            <p style="font-size:12px; color:var(--text-2); margin-top:8px;">Reads newly added leads after #200 in your Batch 2 Doc, saves personalized Gmail drafts, and logs a new-lead brief.</p>
+          </div>
+          <div class="glass-card" style="padding:16px;">
+            <div class="card-title-row"><span class="status-dot"></span>Send 20 queued lead drafts</div>
+            <div class="card-sub">Mon–Fri ~8:30 PM BDT (9:30 AM EST) · Starts Dec 21, 2026</div>
+            <p style="font-size:12px; color:var(--text-2); margin-top:8px;">Sends 20 lead drafts every US weekday morning while skipping the 23 older non-lead drafts.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CONNECT VIEW ==================== -->
+      <section id="view-connect" class="view-panel">
+        <div class="subview-pad" style="max-width:600px;">
+          <div>
+            <h2 style="font-size:18px; font-weight:600;">Connect Live Bridge</h2>
+            <p style="font-size:12px; color:var(--text-2);">Deploy <span class="mono">apps-script/Code.gs</span> on script.google.com under rahanul052@gmail.com, then paste the Web App URL and API Secret below.</p>
+          </div>
+          <div class="glass-card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">Apps Script Web App URL</label>
+              <input id="inp-url" type="url" class="glass-input mono" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div>
+              <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">API Secret Token</label>
+              <input id="inp-token" type="password" class="glass-input mono" placeholder="Matches API_SECRET in Code.gs" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; padding-top:4px;">
+              <button id="btn-save-bridge" class="pill-btn primary">Connect &amp; Sync Live</button>
+              <button id="btn-disconnect" class="pill-btn">Disconnect</button>
+            </div>
+            <div id="bridge-msg" style="font-size:11.5px; color:var(--text-2);"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Desktop Right Floating Meetings & Briefs Panel -->
+    <aside class="glass-shell messages-panel">
+      <div class="msg-head">
+        <h2>Meetings &amp; Briefs</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="sw-meetings" class="ios-switch" aria-label="Toggle Meetings Only" title="Meetings Only"></button>
+          <button id="btn-msg-sync" class="circle-btn" title="Refresh">↻</button>
+        </div>
+      </div>
+      <div id="msg-filter-note" style="font-size:11px; color:var(--text-3); padding:0 4px;">
+        Showing all briefs · Toggle for Meetings only
+      </div>
+      <div id="msg-list" class="msg-list"></div>
+    </aside>
+  </div>
+
+  <!-- Bottom Floating Glass Dock (Desktop Pill + Mobile iOS Tab Bar) -->
+  <nav class="glass-shell bottom-dock" aria-label="Bottom Navigation">
+    <button class="dock-btn active" data-nav="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="dock-btn" data-nav="queue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      <span>Queue</span>
+    </button>
+    <button class="dock-btn" data-nav="meetings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Meetings</span>
+    </button>
+    <button class="dock-btn" data-nav="schedule">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span>Schedule</span>
+    </button>
+    <button class="dock-btn" data-nav="connect">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>Connect</span>
+    </button>
+    <div class="dock-avatar" title="Nahidul Islam Rahan"><img src="./assets/avatar.jpg" alt="Nahidul Islam Rahan" class="profile-img" /></div>
+  </nav>
+
+  <!-- Live Send Confirmation Modal -->
+  <div id="send-modal" class="modal-bg">
+    <div class="glass-shell modal-box">
+      <h3 style="font-size:16px; font-weight:600;">Send Gmail Drafts Live</h3>
+      <p id="modal-sub" style="font-size:12px; color:var(--text-2);"></p>
+      <div id="modal-list" class="modal-list"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="btn-cancel-send" class="pill-btn">Cancel</button>
+        <button id="btn-confirm-send" class="pill-btn primary">Send via Gmail</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORE_KEY = 'outreach_spatial_v2';
+
+    const INITIAL_STATE = {
+      bridgeUrl: '',
+      bridgeToken: '',
+      autoSync: true,
+      dialCount: 20,
+      lastSynced: 'Snapshot: Dec 18, 2026',
+      totalDrafts: 207,
+      totalSent: 49,
+      newLeadsCount: 0,
+      drafts: [],
+      briefs: []
+    };
+
+    let state = loadState();
+    let selectedIds = new Set();
+    let expandedId = null;
+    let queueTab = 'all';
+    let chartMode = 'week';
+    let activeBarIdx = 1;
+    let meetingsOnly = false;
+    let pollId = null;
+
+    function loadState() {
+      try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...INITIAL_STATE, ...JSON.parse(raw) }; } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_STATE));
+    }
+    function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function isConnected() { return Boolean(state.bridgeUrl && state.bridgeUrl.startsWith('https://') && state.bridgeToken); }
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function switchNav(name) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ---- Interactive Circular Batch Dial (Touch + Mouse + Direct Typing) ---- */
+    const DIAL_CX = 88, DIAL_CY = 88, DIAL_R = 66, START_DEG = 135, SWEEP_DEG = 270;
+    function polar(cx, cy, r, deg) { const rad = (deg * Math.PI) / 180; return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }; }
+    function describeArc(cx, cy, r, sDeg, eDeg) {
+      const s = polar(cx, cy, r, sDeg), e = polar(cx, cy, r, eDeg);
+      return `M ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${eDeg - sDeg > 180 ? 1 : 0} 1 ${e.x.toFixed(2)} ${e.y.toFixed(2)}`;
+    }
+    function getDialMax() { return Math.max(50, Math.min(250, state.totalDrafts || 50)); }
+
+    function renderDial() {
+      const max = getDialMax();
+      const val = Math.max(1, Math.min(max, Number(state.dialCount) || 20));
+      state.dialCount = val;
+      const frac = (val - 1) / Math.max(1, max - 1);
+      const endDeg = START_DEG + Math.max(0.02, frac) * SWEEP_DEG;
+
+      document.getElementById('dial-track').setAttribute('d', describeArc(DIAL_CX, DIAL_CY, DIAL_R, START_DEG, START_DEG + SWEEP_DEG));
+      document.getElementById('dial-arc').setAttribute('d', describeArc(DIAL_CX, DIAL_CY, DIAL_R, START_DEG, endDeg));
+      const thumb = polar(DIAL_CX, DIAL_CY, DIAL_R, endDeg);
+      document.getElementById('dial-thumb').setAttribute('cx', thumb.x.toFixed(2));
+      document.getElementById('dial-thumb').setAttribute('cy', thumb.y.toFixed(2));
+
+      const inp = document.getElementById('dial-input');
+      if (document.activeElement !== inp) inp.value = val;
+      inp.max = max;
+      document.getElementById('dial-max-lbl').textContent = max;
+      document.getElementById('rng-batch').max = max;
+      document.getElementById('rng-batch').value = val;
+      document.getElementById('lbl-slider-batch').textContent = `${val} draft${val === 1 ? '' : 's'}`;
+      document.getElementById('capsule-count').textContent = selectedIds.size > 0 ? selectedIds.size : val;
+      document.getElementById('full-dial-n').textContent = val;
+    }
+
+    function updateDialFromPointer(clientX, clientY) {
+      const rect = document.getElementById('dial-svg').getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 176 - DIAL_CX;
+      const y = ((clientY - rect.top) / rect.height) * 158 - DIAL_CY;
+      let deg = (Math.atan2(y, x) * 180) / Math.PI;
+      if (deg < 0) deg += 360;
+      let rel = deg - START_DEG;
+      if (rel < 0) rel += 360;
+      if (rel > SWEEP_DEG) rel = rel < SWEEP_DEG + 45 ? SWEEP_DEG : 0;
+      const frac = Math.max(0, Math.min(1, rel / SWEEP_DEG));
+      state.dialCount = Math.round(1 + frac * (getDialMax() - 1));
+      saveState();
+      renderDial();
+    }
+
+    let draggingDial = false;
+    const dialSvg = document.getElementById('dial-svg');
+    dialSvg.addEventListener('pointerdown', (e) => { draggingDial = true; dialSvg.setPointerCapture(e.pointerId); updateDialFromPointer(e.clientX, e.clientY); });
+    dialSvg.addEventListener('pointermove', (e) => { if (draggingDial) updateDialFromPointer(e.clientX, e.clientY); });
+    dialSvg.addEventListener('pointerup', () => { draggingDial = false; });
+
+    function renderQueueRing() {
+      const total = Math.max(1, state.totalDrafts + state.totalSent);
+      const pct = Math.round((state.totalSent / total) * 100);
+      document.getElementById('lbl-progress-pct').textContent = pct + '%';
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('ring-drafts-val').textContent = state.totalDrafts;
+      document.getElementById('lbl-weekdays-left').textContent = `${Math.ceil(state.totalDrafts / 20)} weekdays left`;
+      document.getElementById('capsule-fill').style.width = Math.max(18, Math.min(92, pct + 45)) + '%';
+
+      const r = 44, circ = 2 * Math.PI * r;
+      const sentDash = (state.totalSent / total) * circ;
+      document.getElementById('queue-ring-svg').innerHTML = `
+        <circle cx="56" cy="56" r="${r}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" />
+        <circle cx="56" cy="56" r="${r}" fill="none" stroke="#0a84ff" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="${sentDash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 56 56)" />
+      `;
+    }
+
+    function renderCapsuleBars() {
+      const container = document.getElementById('capsule-chart');
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+      let rem = state.totalDrafts;
+      const data = days.map((d) => {
+        const batch = Math.min(20, rem);
+        rem = Math.max(0, rem - batch);
+        return chartMode === 'week'
+          ? { label: d, val: batch, unit: `${batch} sent` }
+          : { label: d, val: rem, unit: `${rem} left` };
+      });
+      const yTop = Math.ceil(Math.max(25, ...data.map(d => d.val)) / 10) * 10;
+      let html = `<div class="y-axis"><span>${yTop}</span><span>${Math.round(yTop / 2)}</span><span>0</span></div>`;
+      data.forEach((d, i) => {
+        const hPx = Math.max(18, Math.round((d.val / yTop) * 102));
+        html += `
+          <div class="bar-col ${i === activeBarIdx ? 'active' : ''}" data-bar="${i}">
+            <div class="bar-callout">${d.unit}</div>
+            <div class="bar-pill" style="height:${hPx}px;"></div>
+            <span class="bar-lbl">${d.label}</span>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      container.querySelectorAll('[data-bar]').forEach(el => el.addEventListener('click', () => { activeBarIdx = Number(el.dataset.bar); renderCapsuleBars(); }));
+    }
+
+    function getFilteredDrafts(id) {
+      const q = (document.getElementById(id)?.value || '').toLowerCase().trim();
+      let list = state.drafts;
+      if (queueTab === 'selected') list = list.filter(d => selectedIds.has(d.draftId));
+      if (!q) return list;
+      return list.filter(d => (d.business + ' ' + d.subject + ' ' + d.to).toLowerCase().includes(q));
+    }
+
+    function renderQueueLists() {
+      const heroEl = document.getElementById('hero-queue-list');
+      const fullEl = document.getElementById('full-queue-container');
+      document.getElementById('sel-count-tab').textContent = selectedIds.size;
+      document.getElementById('full-sel-n').textContent = selectedIds.size;
+      document.getElementById('capsule-count').textContent = selectedIds.size > 0 ? selectedIds.size : state.dialCount;
+
+      if (!isConnected() && state.drafts.length === 0) {
+        const empty = `
+          <div style="padding:24px 12px; text-align:center; color:var(--text-2);">
+            <div style="font-weight:600; color:#fff; margin-bottom:4px;">${state.totalDrafts} Gmail Lead Drafts Ready</div>
+            <div style="font-size:11.5px; margin-bottom:12px;">Connect your deployed <span class="mono">apps-script/Code.gs</span> Web App to load real drafts &amp; fire live batches.</div>
+            <button class="pill-btn primary btn-go-connect">Connect Gmail Bridge</button>
+          </div>
+        `;
+        heroEl.innerHTML = empty;
+        fullEl.innerHTML = empty;
+        document.querySelectorAll('.btn-go-connect').forEach(b => b.addEventListener('click', () => switchNav('connect')));
+        return;
+      }
+
+      const renderRows = (list) => {
+        if (!list.length) return `<div style="padding:22px; text-align:center; color:var(--text-3);">No matching drafts.</div>`;
+        return list.map(d => {
+          const checked = selectedIds.has(d.draftId);
+          const open = expandedId === d.draftId;
+          return `
+            <div class="q-item ${checked ? 'selected' : ''}">
+              <div class="q-row" data-expand="${esc(d.draftId)}">
+                <div class="q-chk-wrap" data-chk-box="${esc(d.draftId)}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} style="accent-color:#0a84ff; width:16px; height:16px;" aria-label="Select ${esc(d.to)}" />
+                </div>
+                <div class="q-subj">${esc(d.subject || d.business)}</div>
+                <div class="q-email mono">${esc(d.to)}</div>
+                <div class="q-date tabular">${esc(d.date || '')}</div>
+              </div>
+              ${open ? `<div class="q-preview"><div class="mono" style="color:var(--text); margin-bottom:4px;">To: ${esc(d.to)}</div>${esc(d.snippet || 'No preview available.')}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      };
+
+      heroEl.innerHTML = renderRows(getFilteredDrafts('q-search'));
+      fullEl.innerHTML = renderRows(getFilteredDrafts('full-q-search'));
+
+      [heroEl, fullEl].forEach(el => {
+        el.querySelectorAll('[data-chk-box]').forEach(box => {
+          box.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = box.dataset.chkBox;
+            if (selectedIds.has(id)) selectedIds.delete(id);
+            else selectedIds.add(id);
+            renderQueueLists();
+          });
+        });
+        el.querySelectorAll('[data-expand]').forEach(row => {
+          row.addEventListener('click', () => {
+            const id = row.dataset.expand;
+            expandedId = expandedId === id ? null : id;
+            renderQueueLists();
+          });
+        });
+      });
+    }
+
+    function renderMessagesPanels() {
+      const items = meetingsOnly ? state.briefs.filter(b => b.category === 'Meeting') : state.briefs;
+      document.getElementById('msg-filter-note').textContent = meetingsOnly
+        ? 'Meetings only · Switch off to see all briefs'
+        : 'All live briefs · Toggle switch for Meetings only';
+      document.getElementById('sw-meetings').classList.toggle('on', meetingsOnly);
+      document.getElementById('sw-meetings-mob').classList.toggle('on', meetingsOnly);
+
+      const html = !items.length
+        ? `<div style="padding:26px 10px; text-align:center; color:var(--text-2); font-size:12px;">
+             <div style="font-weight:600; color:#fff; margin-bottom:4px;">${meetingsOnly ? 'No meetings waiting' : 'Inbox clear'}</div>
+             Routine replies &amp; opt-outs are handled autonomously. Meeting-ready leads &amp; Doc #201+ updates appear here live.
+           </div>`
+        : items.map(b => {
+            const initials = (b.sender || 'L').replace(/[^A-Za-z ]/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'L';
+            const avClass = b.category === 'Meeting' ? 'meeting' : (b.category === 'New Leads' ? 'newlead' : '');
+            return `
+              <div class="msg-item">
+                <div class="avatar ${avClass}">${esc(initials)}</div>
+                <div style="min-width:0;">
+                  <div class="msg-name">${esc(b.title)}</div>
+                  <div class="msg-snippet">${esc(b.body)}</div>
+                </div>
+                <div class="msg-right">
+                  <span class="msg-time">${esc((b.date || '').split(',')[0])}</span>
+                  ${b.unread ? '<span class="msg-badge">1</span>' : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('msg-list').innerHTML = html;
+      document.getElementById('mob-msg-list').innerHTML = html;
+    }
+
+    function renderHeaderStatus() {
+      const live = isConnected();
+      document.getElementById('hero-live-dot').classList.toggle('connected', live);
+      document.getElementById('hero-live-label').textContent = live ? 'Live Gmail' : 'Bridge Offline';
+      document.getElementById('dial-status-dot').classList.toggle('amber', !live);
+      document.getElementById('mob-dot').classList.toggle('amber', !live);
+      document.getElementById('t-drafts').textContent = state.totalDrafts;
+      document.getElementById('t-sent').textContent = state.totalSent;
+      document.getElementById('t-new').textContent = state.newLeadsCount || 0;
+      document.getElementById('card-new-leads').textContent = '+' + (state.newLeadsCount || 0);
+      document.getElementById('lbl-last-sync').textContent = state.lastSynced;
+      document.getElementById('inp-url').value = state.bridgeUrl || '';
+      document.getElementById('inp-token').value = state.bridgeToken || '';
+      document.getElementById('sw-autosync').classList.toggle('on', Boolean(state.autoSync));
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const fmt = (tz) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(now);
+      const est = fmt('America/New_York'), bdt = fmt('Asia/Dhaka');
+      document.getElementById('t-est').textContent = 'EST ' + est;
+      document.getElementById('mob-est').textContent = 'EST ' + est;
+      document.getElementById('card-est-clock').textContent = est;
+      document.getElementById('card-bdt-clock').textContent = 'BDT ' + bdt;
+    }
+
+    function renderAll() {
+      renderHeaderStatus();
+      renderDial();
+      renderQueueRing();
+      renderCapsuleBars();
+      renderQueueLists();
+      renderMessagesPanels();
+    }
+
+    async function syncLive(silent = false) {
+      const msgEl = document.getElementById('bridge-msg');
+      if (!isConnected()) { if (!silent) { switchNav('connect'); toast('Connect Apps Script URL & Token first'); } return; }
+      if (!silent) msgEl.textContent = 'Syncing live from Gmail & Google Doc...';
+      try {
+        const sep = state.bridgeUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${state.bridgeUrl}${sep}action=sync&token=${encodeURIComponent(state.bridgeToken)}`);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        if (data.error) throw new Error(data.error);
+
+        if (typeof data.totalDrafts === 'number') state.totalDrafts = data.totalDrafts;
+        if (typeof data.totalSent === 'number') state.totalSent = data.totalSent;
+        if (typeof data.newLeadsCount === 'number') state.newLeadsCount = data.newLeadsCount;
+        if (Array.isArray(data.drafts)) state.drafts = data.drafts;
+        if (Array.isArray(data.briefs)) {
+          const localSends = state.briefs.filter(b => String(b.id).startsWith('send-'));
+          const seen = new Set();
+          state.briefs = [...localSends, ...data.briefs].filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
+        }
+        const liveIds = new Set(state.drafts.map(d => d.draftId));
+        selectedIds.forEach(id => { if (!liveIds.has(id)) selectedIds.delete(id); });
+
+        state.lastSynced = 'Synced ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        saveState();
+        renderAll();
+        msgEl.textContent = `Connected · ${state.totalDrafts} drafts, ${state.totalSent} sent.`;
+        if (!silent) toast('Synced live from Gmail');
+      } catch (err) {
+        msgEl.textContent = 'Sync error: ' + err.message;
+        if (!silent) toast('Sync failed: ' + err.message);
+      }
+    }
+
+    function openSendConfirm() {
+      if (!isConnected()) { switchNav('connect'); toast('Connect Gmail bridge first to send live'); return; }
+      let targets = state.drafts.filter(d => selectedIds.has(d.draftId));
+      if (!targets.length) targets = state.drafts.slice(0, state.dialCount);
+      if (!targets.length) { toast('No drafts loaded — tap Sync first'); return; }
+
+      window.__pendingTargets = targets;
+      document.getElementById('modal-sub').textContent = `Send ${targets.length} real Gmail draft${targets.length === 1 ? '' : 's'} immediately from rahanul052@gmail.com?`;
+      document.getElementById('modal-list').innerHTML = targets.map(d => `
+        <div class="modal-row">
+          <span style="font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(d.subject || d.business)}</span>
+          <span class="mono" style="color:var(--text-2); flex-shrink:0;">${esc(d.to)}</span>
+        </div>
+      `).join('');
+      document.getElementById('send-modal').classList.add('open');
+    }
+
+    async function executeSend() {
+      const targets = window.__pendingTargets || [];
+      if (!targets.length) return;
+      const btn = document.getElementById('btn-confirm-send');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        const resp = await fetch(state.bridgeUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sendBatch', token: state.bridgeToken, draftIds: targets.map(d => d.draftId), emails: targets.map(d => d.to) })
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const res = await resp.json();
+        if (res.error) throw new Error(res.error);
+
+        const n = res.sentCount || 0;
+        selectedIds.clear();
+        state.briefs.unshift({
+          id: 'send-' + Date.now(),
+          date: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
+          category: 'Sent Batch',
+          sender: 'Live Send',
+          title: `Sent ${n} drafts live`,
+          body: `Sent from rahanul052@gmail.com. Remaining drafts: ${res.remainingDrafts ?? state.totalDrafts}.`,
+          unread: true
+        });
+        saveState();
+        document.getElementById('send-modal').classList.remove('open');
+        toast(`Sent ${n} email${n === 1 ? '' : 's'} live`);
+        await syncLive(true);
+      } catch (err) {
+        toast('Send failed: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Send via Gmail';
+      }
+    }
+
+    function setupPolling() {
+      if (pollId) clearInterval(pollId);
+      if (state.autoSync && isConnected()) pollId = setInterval(() => syncLive(true), 60000);
+    }
+
+    // Bindings
+    document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => switchNav(b.dataset.nav)));
+    document.getElementById('dial-input').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!isNaN(v) && v >= 1) { state.dialCount = Math.min(getDialMax(), v); saveState(); renderDial(); }
+    });
+    document.getElementById('btn-dial-minus').addEventListener('click', () => { state.dialCount = Math.max(1, state.dialCount - 1); saveState(); renderDial(); });
+    document.getElementById('btn-dial-plus').addEventListener('click', () => { state.dialCount = Math.min(getDialMax(), state.dialCount + 1); saveState(); renderDial(); });
+    document.getElementById('rng-batch').addEventListener('input', (e) => { state.dialCount = Number(e.target.value); saveState(); renderDial(); });
+    document.getElementById('btn-select-dial').addEventListener('click', () => {
+      selectedIds.clear();
+      state.drafts.slice(0, state.dialCount).forEach(d => selectedIds.add(d.draftId));
+      renderQueueLists();
+      toast(selectedIds.size ? `Selected ${selectedIds.size} drafts` : 'Connect Gmail bridge first');
+    });
+    document.getElementById('btn-full-select-dial').addEventListener('click', () => {
+      selectedIds.clear();
+      state.drafts.slice(0, state.dialCount).forEach(d => selectedIds.add(d.draftId));
+      renderQueueLists();
+    });
+    document.getElementById('btn-trigger-send').addEventListener('click', openSendConfirm);
+    document.getElementById('btn-capsule-send').addEventListener('click', openSendConfirm);
+    document.getElementById('btn-full-send').addEventListener('click', openSendConfirm);
+    document.getElementById('btn-cancel-send').addEventListener('click', () => document.getElementById('send-modal').classList.remove('open'));
+    document.getElementById('btn-confirm-send').addEventListener('click', executeSend);
+
+    ['btn-sync-now', 'btn-sync-side', 'btn-msg-sync', 'btn-mob-sync'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => syncLive(false));
+    });
+    document.getElementById('sw-autosync').addEventListener('click', () => {
+      state.autoSync = !state.autoSync; saveState(); renderHeaderStatus(); setupPolling();
+      toast(state.autoSync ? '60s auto-sync enabled' : 'Auto-sync paused');
+    });
+    ['sw-meetings', 'sw-meetings-mob'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => { meetingsOnly = !meetingsOnly; renderMessagesPanels(); });
+    });
+
+    document.querySelectorAll('[data-qtab]').forEach(b => b.addEventListener('click', () => {
+      queueTab = b.dataset.qtab;
+      document.querySelectorAll('[data-qtab]').forEach(x => x.classList.toggle('active', x === b));
+      renderQueueLists();
+    }));
+    document.querySelectorAll('[data-chartmode]').forEach(b => b.addEventListener('click', () => {
+      chartMode = b.dataset.chartmode;
+      document.querySelectorAll('[data-chartmode]').forEach(x => x.classList.toggle('active', x === b));
+      renderCapsuleBars();
+    }));
+    document.getElementById('q-search').addEventListener('input', renderQueueLists);
+    document.getElementById('full-q-search').addEventListener('input', renderQueueLists);
+
+    document.getElementById('btn-save-bridge').addEventListener('click', () => {
+      state.bridgeUrl = document.getElementById('inp-url').value.trim();
+      state.bridgeToken = document.getElementById('inp-token').value.trim();
+      saveState(); renderHeaderStatus(); setupPolling(); syncLive(false);
+    });
+    document.getElementById('btn-disconnect').addEventListener('click', () => {
+      state.bridgeUrl = ''; state.bridgeToken = ''; state.drafts = []; selectedIds.clear();
+      saveState(); setupPolling(); renderAll();
+      document.getElementById('bridge-msg').textContent = 'Disconnected.';
+      toast('Disconnected');
+    });
+
+    renderAll();
+    updateClocks();
+    setInterval(updateClocks, 15000);
+    setupPolling();
+    if (isConnected()) syncLive(true);
+  </script>
+</body>
+</html>
