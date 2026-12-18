@@ -1,19 +1,46 @@
 /**
- * Outreach — Fast Real-Time Gmail & Google Doc Bridge
- * Deploy as a Google Apps Script Web App under rahanul052@gmail.com:
- *   1. Open https://script.google.com -> New project -> paste this file as Code.gs
- *   2. Replace API_SECRET below with your own strong secret string
- *   3. Click Deploy -> New deployment -> Web app
- *      - Execute as: Me (rahanul052@gmail.com)
- *      - Who has access: Anyone
- *   4. Authorize Gmail + Google Docs permissions, copy the Web App URL,
- *      and paste both URL & API_SECRET into Outreach -> Connect.
+ * Outreach — Fast Real-Time Gmail, Doc, Bounce, Brief & Instant Phone Call Alert Bridge
+ *
+ * SETUP (2 Minutes):
+ * 1. Open https://script.google.com under rahanul052@gmail.com -> New project -> paste this file.
+ * 2. Set API_SECRET below to your private passphrase.
+ * 3. INSTANT PHONE CALL ALERT WHEN A CLIENT WANTS A MEETING (Pick #1 — Free & Easiest):
+ *    - #1 FREE Real Ringing Phone Call (Telegram Voice Call via CallMeBot — RECOMMENDED):
+ *        a) Open Telegram on your phone -> search "@CallMeBot_txtbot" -> tap Start (send /start).
+ *        b) Make sure Telegram Settings -> Privacy & Security -> Calls is set to "Everybody".
+ *        c) Paste your Telegram @username (e.g. '@nahidulrahan') OR phone ('+8801XXXXXXXXX')
+ *           into TELEGRAM_CALL_USER below. Your phone will actually ring & read the alert out loud!
+ *    - #2 FREE WhatsApp Text Alert (CallMeBot — optional backup):
+ *        Save +34 644 71 98 38 in contacts, send "I allow callmebot to send me messages" on WhatsApp,
+ *        then paste your BD phone (e.g. "8801XXXXXXXXX") & API key below.
+ *    - #3 FREE Urgent Push Alarm (ntfy.sh — optional backup):
+ *        Install free "ntfy" app on your phone, subscribe to a private topic name, paste below.
+ *    - #4 REAL GSM / SIM Cellular Call (Twilio — optional paid, works even without internet):
+ *        Paste Twilio Account SID, Auth Token, From Number, and your BD Phone (+8801...).
+ * 4. Click Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).
+ * 5. FOR 24/7 INSTANT CALLS EVEN WHEN LAPTOP IS OFF:
+ *    In Apps Script left menu -> Triggers (clock icon) -> Add Trigger:
+ *    - Function: checkMeetingsAndAlert
+ *    - Event source: Time-driven -> Minutes timer -> Every 5 minutes -> Save.
  */
 
 const API_SECRET = 'CHANGE_THIS_TO_YOUR_SECRET_TOKEN';
 const DOC_ID = '1LYxdLrOM8QylD29Z-Is7TTRINHBtzd2daz0OqTVd0G8';
 const BASELINE_LEAD_COUNT = 200;
 const DRAFT_CUTOFF_MS = new Date('2026-12-18T00:00:00Z').getTime();
+
+// --- #1 DIRECT SIM / MOBILE PHONE CALL via Twilio (Calls +8801871554448 directly, no internet/app needed) ---
+// Sign up free at https://www.twilio.com/try-twilio -> copy Account SID, Auth Token, and Trial/From Number below:
+const TWILIO_SID = 'ACcacb253ab892c4c4cd074b1dbef36f13';            // e.g. 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+const TWILIO_TOKEN = '8f7175b8527e494ad3e57db55d03230f';          // Your Twilio Auth Token
+const TWILIO_FROM = '+17372508034';           // Your Twilio From Number (e.g. '+1XXXXXXXXXX')
+const TWILIO_TO = '+8801871554448'; // Your BD mobile number (pre-filled)
+
+// --- Optional Backup Channels (leave blank if you only want direct SIM calls) ---
+const TELEGRAM_CALL_USER = '';
+const WHATSAPP_PHONE = '';
+const CALLMEBOT_API_KEY = '';
+const NTFY_TOPIC = '';
 
 function jsonResponse(obj) {
   return ContentService
@@ -46,12 +73,9 @@ function getLeadDrafts() {
     const msg = draft.getMessage();
     const to = (msg.getTo() || '').trim();
     const msgDate = msg.getDate();
-
-    // Skip the 23 older non-lead/blank drafts created before Dec 18, 2026
     if (!to || !msgDate || msgDate.getTime() < DRAFT_CUTOFF_MS) continue;
 
     const subject = (msg.getSubject() || '').trim();
-    // Only extract plain body preview for first 40 drafts to keep sync ultra-fast
     const snippet = leadDrafts.length < 40
       ? (msg.getPlainBody() || '').trim().slice(0, 260)
       : '';
@@ -65,26 +89,19 @@ function getLeadDrafts() {
       date: Utilities.formatDate(msgDate, 'Asia/Dhaka', 'MMM d, h:mm a')
     });
   }
-
   return leadDrafts;
 }
 
 function parseDocLeads(forceRefresh) {
   const cache = CacheService.getScriptCache();
   if (!forceRefresh) {
-    const cached = cache.get('doc_leads_v1');
+    const cached = cache.get('doc_leads_v2');
     if (cached) {
       try { return JSON.parse(cached); } catch (e) {}
     }
   }
 
-  const result = {
-    docTotalLeads: BASELINE_LEAD_COUNT,
-    newLeadsCount: 0,
-    newLeads: [],
-    allDocEmails: {}
-  };
-
+  const result = { docTotalLeads: BASELINE_LEAD_COUNT, newLeadsCount: 0, newLeads: [], allDocEmails: {} };
   try {
     const bodyText = DocumentApp.openById(DOC_ID).getBody().getText() || '';
     const emailMatches = bodyText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
@@ -95,7 +112,6 @@ function parseDocLeads(forceRefresh) {
     const lines = bodyText.split(/\r?\n/);
     let maxNum = BASELINE_LEAD_COUNT;
     const newLeadEntries = [];
-
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       const match = line.match(/^#?(\d{1,4})[.)\s-]+(.+)$/);
@@ -107,16 +123,13 @@ function parseDocLeads(forceRefresh) {
         }
       }
     }
-
     result.docTotalLeads = maxNum;
     result.newLeadsCount = Math.max(0, maxNum - BASELINE_LEAD_COUNT);
     result.newLeads = newLeadEntries.slice(-20);
-
-    try { cache.put('doc_leads_v1', JSON.stringify(result), 120); } catch (e) {}
+    try { cache.put('doc_leads_v2', JSON.stringify(result), 120); } catch (e) {}
   } catch (err) {
     result.docError = String(err);
   }
-
   return result;
 }
 
@@ -129,6 +142,8 @@ function getRecentLeadReplies(allDocEmails) {
     const messages = thread.getMessages();
     const lastMsg = messages[messages.length - 1];
     const fromRaw = (lastMsg.getFrom() || '').toLowerCase();
+    if (/mailer-daemon|postmaster/i.test(fromRaw)) continue;
+
     const emailMatch = fromRaw.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/);
     const senderEmail = emailMatch ? emailMatch[0] : '';
     const subject = (lastMsg.getSubject() || '').trim();
@@ -146,22 +161,173 @@ function getRecentLeadReplies(allDocEmails) {
     let category = 'Handled Reply';
     if (/\b(no|not interested|unsubscribe|stop emailing|remove me)\b/i.test(lowerBody) && plainBody.length < 180) {
       category = 'Opt-out';
-    } else if (/\b(call|meeting|zoom|google meet|calendly|schedule|book|15[- ]?min|available|tuesday|wednesday|thursday|friday|monday|tomorrow|time works)\b/i.test(lowerBody)) {
+    } else if (/\b(call|meeting|zoom|google meet|calendly|schedule|book|15[- ]?min|available|tuesday|wednesday|thursday|friday|monday|tomorrow|time works|now|today)\b/i.test(lowerBody)) {
       category = 'Meeting';
     }
 
     replies.push({
       id: 'reply-' + lastMsg.getId(),
+      msgId: lastMsg.getId(),
       date: Utilities.formatDate(lastMsg.getDate(), 'Asia/Dhaka', 'MMM d, h:mm a') + ' BDT',
       category: category,
       sender: lastMsg.getFrom(),
       title: subject || ('Reply from ' + senderEmail),
       body: snippet || '(Empty message body)',
-      unread: thread.isUnread()
+      unread: thread.isUnread(),
+      threadUrl: 'https://mail.google.com/mail/u/0/#inbox/' + thread.getId()
     });
   }
-
   return replies;
+}
+
+function getBounceAlerts() {
+  const threads = GmailApp.search('(from:mailer-daemon OR subject:"Delivery Status Notification") newer_than:14d', 0, 20);
+  return threads.map(function(t) {
+    const msg = t.getMessages()[t.getMessages().length - 1];
+    const body = (msg.getPlainBody() || '').replace(/\s+/g, ' ').trim();
+    const failedEmail = (body.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/) || ['Unknown'])[0];
+    return {
+      id: 'bounce-' + msg.getId(),
+      date: Utilities.formatDate(msg.getDate(), 'Asia/Dhaka', 'MMM d, h:mm a') + ' BDT',
+      category: 'Bounce',
+      sender: 'Mail Delivery',
+      title: 'Bounced: ' + failedEmail,
+      body: body.slice(0, 180),
+      unread: t.isUnread(),
+      threadUrl: 'https://mail.google.com/mail/u/0/#inbox/' + t.getId()
+    };
+  });
+}
+
+function getGeminiBriefs() {
+  const threads = GmailApp.search('(label:Gemini-Brief OR subject:"[Gemini Brief]") newer_than:14d', 0, 15);
+  return threads.map(function(t) {
+    const msg = t.getMessages()[t.getMessages().length - 1];
+    return {
+      id: 'gbrief-' + msg.getId(),
+      date: Utilities.formatDate(msg.getDate(), 'Asia/Dhaka', 'MMM d, h:mm a') + ' BDT',
+      category: 'Gemini Brief',
+      sender: 'Gemini',
+      title: (msg.getSubject() || 'Gemini Brief').replace(/^\[Gemini Brief\]\s*/i, ''),
+      body: (msg.getPlainBody() || '').replace(/\s+/g, ' ').trim().slice(0, 220),
+      unread: t.isUnread(),
+      threadUrl: 'https://mail.google.com/mail/u/0/#inbox/' + t.getId()
+    };
+  });
+}
+
+function countFollowUpsDue() {
+  const threads = GmailApp.search('in:sent ("Reels for" OR "on video" OR "video idea for") older_than:4d newer_than:14d', 0, 100);
+  let due = 0;
+  for (let i = 0; i < threads.length; i++) {
+    if (threads[i].getMessageCount() === 1) due++;
+  }
+  return due;
+}
+
+/* ---- Instant Phone Call / WhatsApp / Push Alert Dispatcher ---- */
+function dispatchUrgentAlert(title, message) {
+  const results = [];
+
+  // 1. FREE Real Ringing Phone Call via CallMeBot Telegram Voice Call
+  if (TELEGRAM_CALL_USER && TELEGRAM_CALL_USER.trim()) {
+    try {
+      const userClean = TELEGRAM_CALL_USER.trim().replace(/\s+/g, '');
+      const spokenText = (title + '. ' + message)
+        .replace(/[^\w\s.,!?@:'-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 235);
+      const url = 'https://api.callmebot.com/start.php?user=' + encodeURIComponent(userClean) +
+        '&text=' + encodeURIComponent(spokenText) +
+        '&lang=en-US-Standard-B&rpt=2&cc=yes';
+      const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      const code = resp.getResponseCode();
+      results.push(code >= 200 && code < 300 ? 'telegram_call:ok' : 'telegram_call:http_' + code);
+    } catch (e) { results.push('telegram_call:err'); }
+  }
+
+  // 2. WhatsApp Message Alert via CallMeBot (Free Backup)
+  if (WHATSAPP_PHONE && CALLMEBOT_API_KEY) {
+    try {
+      const text = encodeURIComponent('🔔 ' + title + '\n' + message);
+      const url = 'https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(WHATSAPP_PHONE) +
+        '&text=' + text + '&apikey=' + encodeURIComponent(CALLMEBOT_API_KEY);
+      UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      results.push('whatsapp:ok');
+    } catch (e) { results.push('whatsapp:err'); }
+  }
+
+  // 3. Max-Priority Mobile Push Alarm via ntfy.sh (Free Backup)
+  if (NTFY_TOPIC) {
+    try {
+      UrlFetchApp.fetch('https://ntfy.sh/' + encodeURIComponent(NTFY_TOPIC), {
+        method: 'post',
+        payload: message,
+        headers: { 'Title': title, 'Priority': 'urgent', 'Tags': 'telephone_receiver,rotating_light' },
+        muteHttpExceptions: true
+      });
+      results.push('ntfy:ok');
+    } catch (e) { results.push('ntfy:err'); }
+  }
+
+  // 4. DIRECT GSM / SIM Phone Call via Twilio (Calls +8801871554448 directly)
+  if (TWILIO_SID && TWILIO_TOKEN && TWILIO_FROM && TWILIO_TO) {
+    try {
+      const spoken = 'Urgent outreach alert. ' + title + '. Please check your Gmail now.';
+      const twiml = '<Response><Say voice="Polly.Joanna" language="en-US">' + spoken.replace(/[<>&]/g, '') + '</Say></Response>';
+      const resp = UrlFetchApp.fetch('https://api.twilio.com/2010-04-01/Accounts/' + TWILIO_SID.trim() + '/Calls.json', {
+        method: 'post',
+        headers: { 'Authorization': 'Basic ' + Utilities.base64Encode(TWILIO_SID.trim() + ':' + TWILIO_TOKEN.trim()) },
+        payload: { To: TWILIO_TO.trim(), From: TWILIO_FROM.trim(), Twiml: twiml },
+        muteHttpExceptions: true
+      });
+      const codeHttp = resp.getResponseCode();
+      if (codeHttp >= 200 && codeHttp < 300) {
+        results.push('direct_phone_call:ringing');
+      } else {
+        let detail = 'http_' + codeHttp;
+        try {
+          const parsed = JSON.parse(resp.getContentText());
+          if (parsed && parsed.message) detail = parsed.message.slice(0, 90);
+        } catch (parseErr) {}
+        results.push('direct_phone_call:err (' + detail + ')');
+      }
+    } catch (e) { results.push('direct_phone_call:err'); }
+  }
+
+  return results;
+}
+
+/**
+ * Set a 5-minute Time-driven Trigger on this function in Apps Script!
+ * Runs 24/7 even when your laptop is off and calls your phone immediately on new Meeting replies.
+ */
+function checkMeetingsAndAlert() {
+  const props = PropertiesService.getScriptProperties();
+  const alertedRaw = props.getProperty('ALERTED_MEETING_IDS') || '[]';
+  let alerted = [];
+  try { alerted = JSON.parse(alertedRaw); } catch (e) {}
+  const alertedSet = {};
+  alerted.forEach(function(id) { alertedSet[id] = true; });
+
+  const docInfo = parseDocLeads(false);
+  const replies = getRecentLeadReplies(docInfo.allDocEmails);
+  let changed = false;
+
+  for (let i = 0; i < replies.length; i++) {
+    const r = replies[i];
+    if (r.category === 'Meeting' && !alertedSet[r.msgId]) {
+      dispatchUrgentAlert('Client Meeting Request: ' + r.title, r.sender + ' — ' + r.body);
+      alerted.push(r.msgId);
+      alertedSet[r.msgId] = true;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    props.setProperty('ALERTED_MEETING_IDS', JSON.stringify(alerted.slice(-100)));
+  }
 }
 
 function doGet(e) {
@@ -176,8 +342,11 @@ function doGet(e) {
     const sentThreads = GmailApp.search('in:sent', 0, 250);
     const docInfo = parseDocLeads(force);
     const replyBriefs = getRecentLeadReplies(docInfo.allDocEmails);
+    const bounces = getBounceAlerts();
+    const geminiBriefs = getGeminiBriefs();
+    const followUpsDue = countFollowUpsDue();
 
-    const briefs = replyBriefs.slice();
+    const briefs = [].concat(replyBriefs, geminiBriefs, bounces);
     if (docInfo.newLeadsCount > 0) {
       const previewList = docInfo.newLeads
         .slice(-5)
@@ -200,6 +369,14 @@ function doGet(e) {
       totalSent: sentThreads.length,
       docTotalLeads: docInfo.docTotalLeads,
       newLeadsCount: docInfo.newLeadsCount,
+      bouncesCount: bounces.length,
+      followUpsDue: followUpsDue,
+      alertsConfigured: Boolean(
+        (TELEGRAM_CALL_USER && TELEGRAM_CALL_USER.trim()) ||
+        (WHATSAPP_PHONE && CALLMEBOT_API_KEY) ||
+        NTFY_TOPIC ||
+        (TWILIO_SID && TWILIO_TO)
+      ),
       drafts: drafts,
       briefs: briefs,
       syncedAt: new Date().toISOString()
@@ -217,6 +394,21 @@ function doPost(e) {
     if (!isAuthorized(payload.token)) {
       return jsonResponse({ error: 'Unauthorized: check API_SECRET in Code.gs and Connect settings.' });
     }
+
+    if (payload.action === 'testAlert') {
+      const channels = dispatchUrgentAlert(
+        'Test Meeting Alert from Outreach',
+        'Test successful. Whenever a client replies asking for a meeting, your phone will ring right away.'
+      );
+      return jsonResponse({
+        ok: true,
+        channels: channels,
+        message: channels.length
+          ? 'Call/Alert dispatched via: ' + channels.join(', ')
+          : 'Add TWILIO_SID, TWILIO_TOKEN & TWILIO_FROM in Code.gs to ring +8801871554448 directly.'
+      });
+    }
+
     if (payload.action !== 'sendBatch') {
       return jsonResponse({ error: 'Unsupported action: ' + payload.action });
     }

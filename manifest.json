@@ -1,0 +1,22 @@
+{
+  "name": "Outreach \u2014 Spatial Command",
+  "short_name": "Outreach",
+  "description": "Real-time US video editing outreach monitor, Gmail batch sender & instant phone call alerts.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#141619",
+  "icons": [
+    {
+      "src": "./assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

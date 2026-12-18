@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#141619" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Outreach" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <title>Outreach — Spatial Command</title>
@@ -678,6 +682,26 @@
     .modal-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .modal-row { padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
 
+    .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mini-act {
+      display: inline-flex; align-items: center; gap: 4px;
+      height: 26px; padding: 0 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 500; text-decoration: none;
+      color: #fff; background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18); cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .mini-act:hover { background: rgba(255,255,255,0.22); }
+    .mini-act.primary { background: rgba(10,132,255,0.28); border-color: rgba(10,132,255,0.55); }
+    .mini-act.primary:hover { background: rgba(10,132,255,0.42); }
+    .call-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 26px; padding: 0 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 500; color: #fff;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+      cursor: pointer; transition: background 0.15s ease;
+    }
+    .call-pill:hover { background: rgba(255,255,255,0.18); }
     .toast {
       position: fixed;
       top: calc(16px + env(safe-area-inset-top));
@@ -879,6 +903,7 @@
                 <span class="mini-chip">4h Reply AI</span>
                 <span class="mini-chip">7PM Doc #201+</span>
                 <span class="mini-chip">8:30PM Send 20</span>
+                <span class="mini-chip">4-Day Follow-Up</span>
               </div>
               <div id="lbl-last-sync" style="font-size:11px; color:var(--text-3);">Snapshot: Dec 18, 2026</div>
             </div>
@@ -888,14 +913,23 @@
             <!-- Top Live Gmail Queue Stage -->
             <div class="hero-stage">
               <div class="hero-top">
-                <div class="live-pill">
-                  <span id="hero-live-dot" class="live-dot"></span>
-                  <span id="hero-live-label">Bridge Offline</span>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div class="live-pill">
+                    <span id="hero-live-dot" class="live-dot"></span>
+                    <span id="hero-live-label">Bridge Offline</span>
+                  </div>
+                  <button id="hero-call-pill" class="call-pill" data-nav="connect" title="Direct SIM Call Alert Status">
+                    <span id="hero-call-dot" class="status-dot amber"></span>
+                    <span id="hero-call-label">Call Off</span>
+                  </button>
+                  <button id="btn-copy-portfolio" class="call-pill" title="Copy Portfolio URL">Portfolio ↗</button>
                 </div>
                 <div class="telemetry-pills tabular">
                   <span class="tel-pill"><strong id="t-drafts">207</strong> Drafts</span>
                   <span class="tel-pill"><strong id="t-sent">49</strong> Sent</span>
                   <span class="tel-pill"><strong id="t-new">0</strong> Doc #201+</span>
+                  <span class="tel-pill"><strong id="t-fu">0</strong> Follow-ups</span>
+                  <span class="tel-pill"><strong id="t-bounce">0</strong> Bounces</span>
                   <span class="tel-pill" id="t-est">EST --:--</span>
                 </div>
               </div>
@@ -1035,6 +1069,11 @@
             <div class="card-sub">Mon–Fri ~8:30 PM BDT (9:30 AM EST) · Starts Dec 21, 2026</div>
             <p style="font-size:12px; color:var(--text-2); margin-top:8px;">Sends 20 lead drafts every US weekday morning while skipping the 23 older non-lead drafts.</p>
           </div>
+          <div class="glass-card" style="padding:16px;">
+            <div class="card-title-row"><span class="status-dot"></span>Follow up non-responders after 4 days</div>
+            <div class="card-sub">Mon–Fri ~9:00 PM BDT · Starts Dec 25, 2026</div>
+            <p style="font-size:12px; color:var(--text-2); margin-top:8px;">Sends a crisp 2-line bump to up to 15 non-responders from 4–5 days earlier (skips replies, bounces, and opt-outs).</p>
+          </div>
         </div>
       </section>
 
@@ -1059,6 +1098,27 @@
               <button id="btn-disconnect" class="pill-btn">Disconnect</button>
             </div>
             <div id="bridge-msg" style="font-size:11.5px; color:var(--text-2);"></div>
+          </div>
+
+          <div class="glass-card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+            <div class="card-top">
+              <div>
+                <div class="card-title-row"><span id="alert-dot" class="status-dot amber"></span>Instant Phone Call Meeting Alerts</div>
+                <div class="card-sub">Works 24/7 even when laptop is off (5-min Apps Script trigger)</div>
+              </div>
+            </div>
+            <p style="font-size:12px; color:var(--text-2); line-height:1.5;">
+              <strong>Direct SIM Call (+8801871554448):</strong> Paste your Twilio <span class="mono">TWILIO_SID</span>, <span class="mono">TWILIO_TOKEN</span> &amp; <span class="mono">TWILIO_FROM</span> inside <span class="mono">apps-script/Code.gs</span> (your number is pre-filled), then add a 5-min trigger on <span class="mono">checkMeetingsAndAlert</span>.
+            </p>
+            <div>
+              <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">Booking Link (Google Calendar Appointment Schedule / Calendly)</label>
+              <input id="inp-booking" type="url" class="glass-input mono" placeholder="https://calendar.app.google/..." />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button id="btn-save-booking" class="pill-btn">Save Booking Link</button>
+              <button id="btn-test-alert" class="pill-btn primary">Send Test Call / Alert</button>
+            </div>
+            <div id="alert-msg" style="font-size:11.5px; color:var(--text-2);"></div>
           </div>
         </div>
       </section>
@@ -1132,6 +1192,10 @@
       totalDrafts: 207,
       totalSent: 49,
       newLeadsCount: 0,
+      bouncesCount: 0,
+      followUpsDue: 0,
+      alertsConfigured: false,
+      bookingLink: '',
       drafts: [],
       briefs: []
     };
@@ -1363,12 +1427,19 @@
         : items.map(b => {
             const initials = (b.sender || 'L').replace(/[^A-Za-z ]/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'L';
             const avClass = b.category === 'Meeting' ? 'meeting' : (b.category === 'New Leads' ? 'newlead' : '');
+            const gmailHref = b.threadUrl || ('https://mail.google.com/mail/u/0/#search/' + encodeURIComponent(b.sender || b.title || ''));
+            const isMeeting = b.category === 'Meeting';
+            const showActions = isMeeting || Boolean(b.threadUrl);
             return `
               <div class="msg-item">
                 <div class="avatar ${avClass}">${esc(initials)}</div>
                 <div style="min-width:0;">
                   <div class="msg-name">${esc(b.title)}</div>
                   <div class="msg-snippet">${esc(b.body)}</div>
+                  ${showActions ? `<div class="msg-actions">
+                    <a class="mini-act primary" href="${esc(gmailHref)}" target="_blank" rel="noopener">Open Gmail</a>
+                    ${isMeeting ? `<button class="mini-act" data-act="copy-booking">Copy Booking</button><button class="mini-act" data-act="copy-reply">Quick Reply</button>` : ''}
+                  </div>` : ''}
                 </div>
                 <div class="msg-right">
                   <span class="msg-time">${esc((b.date || '').split(',')[0])}</span>
@@ -1391,6 +1462,10 @@
       document.getElementById('t-drafts').textContent = state.totalDrafts;
       document.getElementById('t-sent').textContent = state.totalSent;
       document.getElementById('t-new').textContent = state.newLeadsCount || 0;
+      document.getElementById('t-fu').textContent = state.followUpsDue || 0;
+      document.getElementById('t-bounce').textContent = state.bouncesCount || 0;
+      document.getElementById('alert-dot').classList.toggle('amber', !state.alertsConfigured);
+      document.getElementById('inp-booking').value = state.bookingLink || '';
       document.getElementById('card-new-leads').textContent = '+' + (state.newLeadsCount || 0);
       document.getElementById('lbl-last-sync').textContent = state.lastSynced;
       document.getElementById('inp-url').value = state.bridgeUrl || '';
@@ -1431,6 +1506,9 @@
         if (typeof data.totalDrafts === 'number') state.totalDrafts = data.totalDrafts;
         if (typeof data.totalSent === 'number') state.totalSent = data.totalSent;
         if (typeof data.newLeadsCount === 'number') state.newLeadsCount = data.newLeadsCount;
+        if (typeof data.bouncesCount === 'number') state.bouncesCount = data.bouncesCount;
+        if (typeof data.followUpsDue === 'number') state.followUpsDue = data.followUpsDue;
+        if (typeof data.alertsConfigured === 'boolean') state.alertsConfigured = data.alertsConfigured;
         if (Array.isArray(data.drafts)) state.drafts = data.drafts;
         if (Array.isArray(data.briefs)) {
           const localSends = state.briefs.filter(b => String(b.id).startsWith('send-'));
@@ -1571,6 +1649,57 @@
       saveState(); setupPolling(); renderAll();
       document.getElementById('bridge-msg').textContent = 'Disconnected.';
       toast('Disconnected');
+    });
+
+
+    document.getElementById('btn-save-booking').addEventListener('click', () => {
+      state.bookingLink = document.getElementById('inp-booking').value.trim();
+      saveState();
+      toast('Booking link saved');
+    });
+    document.getElementById('btn-test-alert').addEventListener('click', async () => {
+      const el = document.getElementById('alert-msg');
+      if (!isConnected()) { toast('Connect Gmail bridge first'); return; }
+      el.textContent = 'Sending test alert...';
+      try {
+        const resp = await fetch(state.bridgeUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'testAlert', token: state.bridgeToken })
+        });
+        const res = await resp.json();
+        if (res.error) throw new Error(res.error);
+        el.textContent = res.message || 'Test alert sent';
+        toast(res.channels && res.channels.length ? 'Test alert sent!' : 'Add alert keys in Code.gs first');
+      } catch (err) {
+        el.textContent = 'Alert error: ' + err.message;
+        toast('Alert failed: ' + err.message);
+      }
+    });
+
+    document.getElementById('btn-copy-portfolio').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('https://nahidulislamrahan.vercel.app');
+        toast('Portfolio link copied!');
+      } catch { toast('https://nahidulislamrahan.vercel.app'); }
+    });
+
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.getAttribute('data-act');
+      if (act === 'copy-booking') {
+        const text = state.bookingLink
+          ? state.bookingLink
+          : 'Would love to hop on a quick 15-min call — feel free to share a time that works for you, or check my portfolio here: https://nahidulislamrahan.vercel.app';
+        try { await navigator.clipboard.writeText(text); } catch {}
+        toast(state.bookingLink ? 'Booking link copied!' : 'Reply copied (add booking link in Connect)');
+      } else if (act === 'copy-reply') {
+        const bookPart = state.bookingLink ? `You can grab a quick 15-min slot here: ${state.bookingLink}` : 'What time works best for a quick 15-min call?';
+        const reply = `Sounds great — happy to connect! ${bookPart}\n\nPortfolio: https://nahidulislamrahan.vercel.app\nBest,\nNahidul`;
+        try { await navigator.clipboard.writeText(reply); } catch {}
+        toast('Quick meeting reply copied!');
+      }
     });
 
     renderAll();
