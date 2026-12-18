@@ -31,9 +31,9 @@ const DRAFT_CUTOFF_MS = new Date('2026-12-18T00:00:00Z').getTime();
 
 // --- #1 DIRECT SIM / MOBILE PHONE CALL via Twilio (Calls +8801871554448 directly, no internet/app needed) ---
 // Sign up free at https://www.twilio.com/try-twilio -> copy Account SID, Auth Token, and Trial/From Number below:
-const TWILIO_SID = 'ACcacb253ab892c4c4cd074b1dbef36f13';            // e.g. 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
-const TWILIO_TOKEN = '8f7175b8527e494ad3e57db55d03230f';          // Your Twilio Auth Token
-const TWILIO_FROM = '+17372508034';           // Your Twilio From Number (e.g. '+1XXXXXXXXXX')
+const TWILIO_SID = '';            // e.g. 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+const TWILIO_TOKEN = '';          // Your Twilio Auth Token
+const TWILIO_FROM = '';           // Your Twilio From Number (e.g. '+1XXXXXXXXXX')
 const TWILIO_TO = '+8801871554448'; // Your BD mobile number (pre-filled)
 
 // --- Optional Backup Channels (leave blank if you only want direct SIM calls) ---
