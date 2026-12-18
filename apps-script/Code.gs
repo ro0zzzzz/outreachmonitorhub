@@ -1,5 +1,5 @@
 /**
- * Outreach — Real-Time Gmail & Google Doc Bridge
+ * Outreach — Fast Real-Time Gmail & Google Doc Bridge
  * Deploy as a Google Apps Script Web App under rahanul052@gmail.com:
  *   1. Open https://script.google.com -> New project -> paste this file as Code.gs
  *   2. Replace API_SECRET below with your own strong secret string
@@ -22,20 +22,19 @@ function jsonResponse(obj) {
 }
 
 function isAuthorized(token) {
-  if (!API_SECRET || API_SECRET === 'CHANGE_THIS_TO_YOUR_SECRET_TOKEN') {
-    return false;
-  }
+  if (!API_SECRET || API_SECRET === 'CHANGE_THIS_TO_YOUR_SECRET_TOKEN') return false;
   return Boolean(token && token === API_SECRET);
 }
 
 function extractBusinessFromSubject(subject, fallbackEmail) {
   if (!subject) return fallbackEmail || 'Lead';
-  let s = subject.trim();
-  s = s.replace(/^Re:\s*/i, '');
-  s = s.replace(/^Reels for\s+/i, '');
-  s = s.replace(/^A video idea for\s+/i, '');
-  s = s.replace(/\s+on video$/i, '');
-  return s.trim() || fallbackEmail || 'Lead';
+  return subject
+    .trim()
+    .replace(/^Re:\s*/i, '')
+    .replace(/^Reels for\s+/i, '')
+    .replace(/^A video idea for\s+/i, '')
+    .replace(/\s+on video$/i, '')
+    .trim() || fallbackEmail || 'Lead';
 }
 
 function getLeadDrafts() {
@@ -49,12 +48,14 @@ function getLeadDrafts() {
     const msgDate = msg.getDate();
 
     // Skip the 23 older non-lead/blank drafts created before Dec 18, 2026
-    if (!to || !msgDate || msgDate.getTime() < DRAFT_CUTOFF_MS) {
-      continue;
-    }
+    if (!to || !msgDate || msgDate.getTime() < DRAFT_CUTOFF_MS) continue;
 
     const subject = (msg.getSubject() || '').trim();
-    const snippet = (msg.getPlainBody() || '').trim().slice(0, 420);
+    // Only extract plain body preview for first 40 drafts to keep sync ultra-fast
+    const snippet = leadDrafts.length < 40
+      ? (msg.getPlainBody() || '').trim().slice(0, 260)
+      : '';
+
     leadDrafts.push({
       draftId: draft.getId(),
       to: to,
@@ -68,7 +69,15 @@ function getLeadDrafts() {
   return leadDrafts;
 }
 
-function parseDocLeads() {
+function parseDocLeads(forceRefresh) {
+  const cache = CacheService.getScriptCache();
+  if (!forceRefresh) {
+    const cached = cache.get('doc_leads_v1');
+    if (cached) {
+      try { return JSON.parse(cached); } catch (e) {}
+    }
+  }
+
   const result = {
     docTotalLeads: BASELINE_LEAD_COUNT,
     newLeadsCount: 0,
@@ -94,10 +103,7 @@ function parseDocLeads() {
         const num = parseInt(match[1], 10);
         if (num > maxNum && num < 5000) maxNum = num;
         if (num > BASELINE_LEAD_COUNT && num < 5000) {
-          newLeadEntries.push({
-            number: num,
-            summary: match[2].trim().slice(0, 140)
-          });
+          newLeadEntries.push({ number: num, summary: match[2].trim().slice(0, 140) });
         }
       }
     }
@@ -105,6 +111,8 @@ function parseDocLeads() {
     result.docTotalLeads = maxNum;
     result.newLeadsCount = Math.max(0, maxNum - BASELINE_LEAD_COUNT);
     result.newLeads = newLeadEntries.slice(-20);
+
+    try { cache.put('doc_leads_v1', JSON.stringify(result), 120); } catch (e) {}
   } catch (err) {
     result.docError = String(err);
   }
@@ -114,7 +122,7 @@ function parseDocLeads() {
 
 function getRecentLeadReplies(allDocEmails) {
   const replies = [];
-  const threads = GmailApp.search('in:inbox -from:me newer_than:14d', 0, 50);
+  const threads = GmailApp.search('in:inbox -from:me newer_than:14d', 0, 35);
 
   for (let i = 0; i < threads.length; i++) {
     const thread = threads[i];
@@ -132,7 +140,7 @@ function getRecentLeadReplies(allDocEmails) {
     if (!isOutreachReply) continue;
 
     const plainBody = (lastMsg.getPlainBody() || '').replace(/\s+/g, ' ').trim();
-    const snippet = plainBody.slice(0, 240);
+    const snippet = plainBody.slice(0, 220);
     const lowerBody = snippet.toLowerCase();
 
     let category = 'Handled Reply';
@@ -163,9 +171,10 @@ function doGet(e) {
       return jsonResponse({ error: 'Unauthorized: check API_SECRET in Code.gs and Connect settings.' });
     }
 
+    const force = Boolean(e && e.parameter && e.parameter.force === '1');
     const drafts = getLeadDrafts();
-    const sentThreads = GmailApp.search('in:sent', 0, 500);
-    const docInfo = parseDocLeads();
+    const sentThreads = GmailApp.search('in:sent', 0, 250);
+    const docInfo = parseDocLeads(force);
     const replyBriefs = getRecentLeadReplies(docInfo.allDocEmails);
 
     const briefs = replyBriefs.slice();
@@ -208,7 +217,6 @@ function doPost(e) {
     if (!isAuthorized(payload.token)) {
       return jsonResponse({ error: 'Unauthorized: check API_SECRET in Code.gs and Connect settings.' });
     }
-
     if (payload.action !== 'sendBatch') {
       return jsonResponse({ error: 'Unsupported action: ' + payload.action });
     }
@@ -233,9 +241,8 @@ function doPost(e) {
       if (!to || !msgDate || msgDate.getTime() < DRAFT_CUTOFF_MS) continue;
 
       const draftId = draft.getId();
-      const toLower = to.toLowerCase();
       const matched = hasExplicitTargets
-        ? Boolean(targetIds[draftId] || targetEmails[toLower])
+        ? Boolean(targetIds[draftId] || targetEmails[to.toLowerCase()])
         : (sentEmails.length < countLimit);
 
       if (matched) {

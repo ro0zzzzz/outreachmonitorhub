@@ -4,10 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#141619" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <title>Outreach — Spatial Command</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --glass-border: rgba(255, 255, 255, 0.22);
@@ -24,23 +23,32 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body { min-height: 100%; overflow-x: hidden; }
+    html { min-height: 100%; }
+    body { min-height: 100%; overflow-x: clip; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
       color: var(--text);
       font-size: 13px;
       line-height: 1.42;
       -webkit-font-smoothing: antialiased;
       background-color: #141619;
-      background-image:
-        linear-gradient(180deg, rgba(12, 14, 18, 0.38) 0%, rgba(12, 14, 18, 0.56) 100%),
-        url('./assets/backdrop.jpg');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
+      position: relative;
     }
 
+        .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #141619;
+      background-image:
+        linear-gradient(180deg, rgba(12, 14, 18, 0.36) 0%, rgba(12, 14, 18, 0.56) 100%),
+        url('./assets/backdrop.webp');
+      background-size: cover;
+      background-position: center;
+      transform: translateZ(0);
+    }
     .tabular { font-variant-numeric: tabular-nums; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace; }
 
@@ -148,7 +156,7 @@
     .bento { display: grid; grid-template-columns: 274px minmax(0, 1fr); gap: 14px; height: 100%; }
     .bento-left { display: flex; flex-direction: column; gap: 14px; }
     .bento-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .bento-bottom-row { display: grid; grid-template-columns: 1.05fr 0.85fr 1.25fr; gap: 14px; flex: 1; }
+    .bento-bottom-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(248px, 1.35fr); gap: 14px; flex: 1; }
 
     /* Functional iOS Switch */
     .ios-switch {
@@ -187,7 +195,7 @@
         radial-gradient(circle at 50% 42%, rgba(10, 132, 255, 0.22), transparent 60%),
         linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
     }
-    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .card-title-row { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
     .status-dot.amber { background: var(--amber); }
@@ -483,16 +491,17 @@
     .bars-card { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
     .capsule-chart {
       display: grid;
-      grid-template-columns: 28px repeat(5, 1fr);
+      grid-template-columns: 24px repeat(5, minmax(0, 1fr));
       align-items: end;
-      gap: 8px;
-      height: 150px;
-      padding-top: 26px;
+      gap: 6px;
+      height: 154px;
+      padding-top: 28px;
+      width: 100%;
     }
     .y-axis { height: 100%; display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; color: var(--text-3); padding-bottom: 18px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; position: relative; cursor: pointer; }
     .bar-pill {
-      width: 24px;
+      width: clamp(16px, 65%, 24px);
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
       transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, box-shadow 0.16s ease;
@@ -687,7 +696,13 @@
     }
     .toast.show { display: block; }
 
-    /* Tablet */
+    .hero-queue-list, .msg-list, #full-queue-container { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+    /* Laptop / Tablet */
+    @media (max-width: 1320px) {
+      .bento-bottom-row { grid-template-columns: 1fr 1fr; }
+      .bars-card { grid-column: 1 / -1; }
+    }
     @media (max-width: 1220px) {
       .stage { grid-template-columns: 56px minmax(0, 1fr); }
       .messages-panel { grid-column: 1 / -1; min-height: 280px; max-height: 360px; }
@@ -695,7 +710,11 @@
 
     /* Mobile First Experience (< 900px) */
     @media (max-width: 900px) {
-      body { background-attachment: scroll; }
+      .glass-shell { backdrop-filter: blur(16px) saturate(145%); -webkit-backdrop-filter: blur(16px) saturate(145%); box-shadow: var(--glass-highlight), 0 12px 32px rgba(0,0,0,0.42); }
+      .glass-card, .glass-card-bright { contain: layout style; }
+      .hero-search, .glass-input { font-size: 16px; min-height: 44px; }
+      .step-btn { width: 40px; height: 40px; }
+      .action-tile { min-height: 58px; }
       .mobile-header { display: flex; }
       .stage {
         grid-template-columns: 1fr;
@@ -736,10 +755,11 @@
   </style>
 </head>
 <body>
+  <div class="bg-layer" aria-hidden="true"></div>
   <!-- Mobile Sticky Header -->
   <header class="mobile-header">
     <div style="display:flex; align-items:center; gap:9px;">
-      <div class="mini-profile-avatar" style="width:30px; height:30px;"><img src="./assets/avatar.jpg" alt="Profile" class="profile-img" /></div>
+      <div class="mini-profile-avatar" style="width:30px; height:30px;"><img src="./assets/avatar.webp" alt="Profile" class="profile-img" /></div>
       <span id="mob-dot" class="status-dot amber"></span>
       <span style="font-size:15px; font-weight:600; letter-spacing:-0.015em;">Outreach</span>
     </div>
@@ -779,7 +799,7 @@
             <div class="glass-card dial-card">
               <div class="card-top">
                 <div style="display:flex; align-items:center; gap:10px;">
-                  <div class="mini-profile-avatar"><img src="./assets/avatar.jpg" alt="Nahidul Islam Rahan" class="profile-img" /></div>
+                  <div class="mini-profile-avatar"><img src="./assets/avatar.webp" alt="Nahidul Islam Rahan" class="profile-img" /></div>
                   <div>
                     <div class="card-title-row">
                       <span id="dial-status-dot" class="status-dot amber"></span>
@@ -1082,7 +1102,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       <span>Connect</span>
     </button>
-    <div class="dock-avatar" title="Nahidul Islam Rahan"><img src="./assets/avatar.jpg" alt="Nahidul Islam Rahan" class="profile-img" /></div>
+    <div class="dock-avatar" title="Nahidul Islam Rahan"><img src="./assets/avatar.webp" alt="Nahidul Islam Rahan" class="profile-img" /></div>
   </nav>
 
   <!-- Live Send Confirmation Modal -->
@@ -1124,6 +1144,7 @@
     let activeBarIdx = 1;
     let meetingsOnly = false;
     let pollId = null;
+    let visibleLimit = 40;
 
     function loadState() {
       try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...INITIAL_STATE, ...JSON.parse(raw) }; } catch (e) {}
@@ -1276,9 +1297,10 @@
         return;
       }
 
-      const renderRows = (list) => {
+      const renderRows = (list, limit) => {
         if (!list.length) return `<div style="padding:22px; text-align:center; color:var(--text-3);">No matching drafts.</div>`;
-        return list.map(d => {
+        const slice = list.slice(0, limit);
+        const rowsHtml = slice.map(d => {
           const checked = selectedIds.has(d.draftId);
           const open = expandedId === d.draftId;
           return `
@@ -1295,11 +1317,16 @@
             </div>
           `;
         }).join('');
+        const moreBtn = list.length > limit
+          ? `<button class="pill-btn btn-show-more" style="margin:6px auto 2px; display:block;">Show more (${list.length - limit} remaining)</button>`
+          : '';
+        return rowsHtml + moreBtn;
       };
 
-      heroEl.innerHTML = renderRows(getFilteredDrafts('q-search'));
-      fullEl.innerHTML = renderRows(getFilteredDrafts('full-q-search'));
+      heroEl.innerHTML = renderRows(getFilteredDrafts('q-search'), visibleLimit);
+      fullEl.innerHTML = renderRows(getFilteredDrafts('full-q-search'), visibleLimit);
 
+      document.querySelectorAll('.btn-show-more').forEach(b => b.addEventListener('click', () => { visibleLimit += 60; renderQueueLists(); }));
       [heroEl, fullEl].forEach(el => {
         el.querySelectorAll('[data-chk-box]').forEach(box => {
           box.addEventListener('click', (e) => {
@@ -1530,8 +1557,9 @@
       document.querySelectorAll('[data-chartmode]').forEach(x => x.classList.toggle('active', x === b));
       renderCapsuleBars();
     }));
-    document.getElementById('q-search').addEventListener('input', renderQueueLists);
-    document.getElementById('full-q-search').addEventListener('input', renderQueueLists);
+    let __st; const debouncedQueue = () => { clearTimeout(__st); __st = setTimeout(renderQueueLists, 120); };
+    document.getElementById('q-search').addEventListener('input', debouncedQueue);
+    document.getElementById('full-q-search').addEventListener('input', debouncedQueue);
 
     document.getElementById('btn-save-bridge').addEventListener('click', () => {
       state.bridgeUrl = document.getElementById('inp-url').value.trim();
