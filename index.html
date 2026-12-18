@@ -382,7 +382,7 @@
     .hero-queue-list {
       margin: 12px 0;
       min-height: 190px;
-      max-height: 250px;
+      max-height: 245px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -707,31 +707,6 @@
       cursor: pointer; transition: background 0.15s ease;
     }
     .call-pill:hover { background: rgba(255,255,255,0.18); }
-    .auth-overlay {
-      position: fixed; inset: 0; z-index: 90;
-      display: none; align-items: center; justify-content: center;
-      padding: 20px; background: rgba(10, 12, 16, 0.72);
-      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
-    }
-    .auth-overlay.open { display: flex; }
-    .auth-card {
-      width: 100%; max-width: 430px; padding: 26px 24px;
-      border-radius: 30px; display: flex; flex-direction: column; gap: 16px;
-      text-align: center;
-    }
-    .saved-acct-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
-    .saved-acct-btn {
-      display: flex; align-items: center; justify-content: space-between;
-      width: 100%; padding: 10px 14px; border-radius: 16px;
-      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
-      color: #fff; font-size: 12.5px; cursor: pointer; transition: background 0.15s ease;
-    }
-    .saved-acct-btn:hover { background: rgba(255,255,255,0.18); }
-    .ai-output-box {
-      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px; padding: 12px; font-size: 11.5px; color: var(--text-2);
-      max-height: 240px; overflow-y: auto; white-space: pre-wrap; line-height: 1.5;
-    }
     .toast {
       position: fixed;
       top: calc(16px + env(safe-area-inset-top));
@@ -750,98 +725,7 @@
     }
     .toast.show { display: block; }
 
-
-    /* Live Leads Preview */
-    .leads-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-    .lead-filters { display:flex; flex-wrap:wrap; gap:6px; }
-    .lead-filter-btn {
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(18, 22, 28, 0.44);
-      color: var(--text-2);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font: inherit;
-      font-size: 11.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .lead-filter-btn.active { background: rgba(255,255,255,0.94); color:#111; font-weight:600; border-color:transparent; }
-    .leads-list { display:flex; flex-direction:column; gap:8px; max-height:460px; overflow-y:auto; padding-right:4px; -webkit-overflow-scrolling:touch; }
-    .leads-list::-webkit-scrollbar { width: 4px; }
-    .leads-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
-    .lead-card {
-      flex: 0 0 auto;
-      flex-shrink: 0;
-      border-radius: 16px;
-      background: rgba(14, 18, 24, 0.44);
-      border: 1px solid rgba(255,255,255,0.13);
-      overflow: hidden;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .lead-card.open { border-color: rgba(10,132,255,0.52); background: rgba(20, 28, 40, 0.56); }
-    .lead-row {
-      display: grid;
-      grid-template-columns: 44px minmax(0, 1.25fr) minmax(0, 1.1fr) auto;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 13px;
-      cursor: pointer;
-      min-height: 46px;
-    }
-    .lead-row:hover { background: rgba(255,255,255,0.05); }
-    .lead-num {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-2);
-      background: rgba(255,255,255,0.10);
-      border-radius: 8px;
-      padding: 3px 6px;
-      text-align: center;
-    }
-    .lead-biz { font-weight: 600; font-size: 12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .lead-em { font-size: 11.5px; color: var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .lead-status {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(255,255,255,0.10);
-      color: #fff;
-    }
-    .lead-status.st-draft { background: rgba(10,132,255,0.26); border-color: rgba(10,132,255,0.55); color: #bfe0ff; }
-    .lead-status.st-sent { background: rgba(175,130,255,0.22); border-color: rgba(175,130,255,0.45); color: #e2d1ff; }
-    .lead-status.st-meeting { background: rgba(48,209,88,0.28); border-color: rgba(48,209,88,0.60); color: #c7f9d4; }
-    .lead-status.st-replied { background: rgba(48,209,88,0.18); border-color: rgba(48,209,88,0.45); color: #c7f9d4; }
-    .lead-status.st-new { background: rgba(255,214,10,0.20); border-color: rgba(255,214,10,0.48); color: #fff2b2; }
-    .lead-status.st-bounced { background: rgba(255,69,58,0.24); border-color: rgba(255,69,58,0.55); color: #ffc5c2; }
-    .lead-drawer {
-      padding: 12px 14px 14px;
-      border-top: 1px solid rgba(255,255,255,0.09);
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      font-size: 12px;
-    }
-    .lead-meta-grid { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:11.5px; color:var(--text-2); }
-    .lead-preview-box {
-      background: rgba(0,0,0,0.26);
-      border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: var(--text-2);
-      font-size: 11.5px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-    @media (max-width: 900px) {
-      .lead-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
-      .lead-em { display: none; }
-    }
-
-    .hero-queue-list, .msg-list, #full-queue-container, .leads-list { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .hero-queue-list, .msg-list, #full-queue-container { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 
     /* Laptop / Tablet */
     @media (max-width: 1320px) {
@@ -911,7 +795,6 @@
     <div style="display:flex; align-items:center; gap:8px;">
       <span id="mob-est" class="mono tabular" style="font-size:11px; color:var(--text-2);">EST --:--</span>
       <button id="btn-mob-sync" class="pill-btn" style="min-height:32px; padding:0 12px; font-size:11.5px;">Sync</button>
-      <button id="btn-mob-auth" class="pill-btn" style="min-height:32px; padding:0 10px; font-size:11px;">Account</button>
     </div>
   </header>
 
@@ -921,9 +804,6 @@
       <button class="side-icon-btn active" data-nav="overview" title="Overview">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       </button>
-      <button class="side-icon-btn" data-nav="leads" title="Leads Live Preview">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </button>
       <button class="side-icon-btn" data-nav="queue" title="Queue & Send">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
@@ -932,9 +812,6 @@
       </button>
       <button class="side-icon-btn" id="btn-sync-side" title="Sync Gmail & Doc">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-      </button>
-      <button class="side-icon-btn" data-nav="ai" title="Gemini AI Setup">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l2.2 6.2L20.5 12l-6.3 2.8L12 21l-2.2-6.2L3.5 12l6.3-2.8L12 3z"/></svg>
       </button>
       <button class="side-icon-btn" data-nav="connect" title="Connect">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v3m0 12v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M3 12h3m12 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="3"/></svg>
@@ -951,13 +828,13 @@
             <div class="glass-card dial-card">
               <div class="card-top">
                 <div style="display:flex; align-items:center; gap:10px;">
-                  <div class="mini-profile-avatar"><img src="./assets/avatar.webp" alt="Profile" class="profile-img" /></div>
+                  <div class="mini-profile-avatar"><img src="./assets/avatar.webp" alt="Nahidul Islam Rahan" class="profile-img" /></div>
                   <div>
                     <div class="card-title-row">
                       <span id="dial-status-dot" class="status-dot amber"></span>
                       <span>Batch Sender</span>
                     </div>
-                    <div id="lbl-account-email" class="card-sub">Demo Workspace · Connect Gmail</div>
+                    <div class="card-sub">rahanul052@gmail.com</div>
                   </div>
                 </div>
                 <button id="sw-autosync" class="ios-switch on" aria-label="Toggle 60 second auto sync" title="60s Auto-Sync"></button>
@@ -984,7 +861,7 @@
               </div>
               <div class="dial-bounds tabular">
                 <span>1</span>
-                <span id="dial-max-lbl">50</span>
+                <span id="dial-max-lbl">207</span>
               </div>
 
               <div class="action-tiles">
@@ -1010,11 +887,11 @@
                   <span>Custom Batch Size</span>
                   <strong id="lbl-slider-batch">20 drafts</strong>
                 </div>
-                <input id="rng-batch" type="range" min="1" max="50" value="20" class="vision-range" />
+                <input id="rng-batch" type="range" min="1" max="207" value="20" class="vision-range" />
               </div>
               <div class="slider-group">
                 <div class="slider-head tabular">
-                  <span>Queue Progress</span>
+                  <span>Batch 2 Completion</span>
                   <strong id="lbl-progress-pct">19%</strong>
                 </div>
                 <div class="progress-track"><div id="progress-fill" class="progress-fill" style="width:19%;"></div></div>
@@ -1029,7 +906,7 @@
               </div>
               <div class="chip-row">
                 <span class="mini-chip">4h Reply AI</span>
-                <span class="mini-chip">7PM New Leads</span>
+                <span class="mini-chip">7PM Doc #201+</span>
                 <span class="mini-chip">8:30PM Send 20</span>
                 <span class="mini-chip">4-Day Follow-Up</span>
               </div>
@@ -1044,19 +921,18 @@
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <div class="live-pill">
                     <span id="hero-live-dot" class="live-dot"></span>
-                    <span id="hero-live-label">Demo Mode</span>
+                    <span id="hero-live-label">Bridge Offline</span>
                   </div>
                   <button id="hero-call-pill" class="call-pill" data-nav="connect" title="Direct SIM Call Alert Status">
                     <span id="hero-call-dot" class="status-dot amber"></span>
                     <span id="hero-call-label">Call Off</span>
                   </button>
                   <button id="btn-copy-portfolio" class="call-pill" title="Copy Portfolio URL">Portfolio ↗</button>
-                  <button id="btn-sign-out" class="call-pill" title="Switch Gmail / Sign Out">Switch / Logout</button>
                 </div>
                 <div class="telemetry-pills tabular">
-                  <span class="tel-pill"><strong id="t-drafts">3</strong> Drafts</span>
+                  <span class="tel-pill"><strong id="t-drafts">207</strong> Drafts</span>
                   <span class="tel-pill"><strong id="t-sent">49</strong> Sent</span>
-                  <span class="tel-pill"><strong id="t-new">0</strong> New Leads</span>
+                  <span class="tel-pill"><strong id="t-new">0</strong> Doc #201+</span>
                   <span class="tel-pill"><strong id="t-fu">0</strong> Follow-ups</span>
                   <span class="tel-pill"><strong id="t-bounce">0</strong> Bounces</span>
                   <span class="tel-pill" id="t-est">EST --:--</span>
@@ -1085,7 +961,7 @@
                 <div class="big-stat-ring">
                   <svg id="queue-ring-svg" viewBox="0 0 112 112" width="112" height="112"></svg>
                   <div class="big-stat-ring-text tabular">
-                    <div id="ring-drafts-val" style="font-size:24px; font-weight:700;">3</div>
+                    <div id="ring-drafts-val" style="font-size:24px; font-weight:700;">207</div>
                     <div style="font-size:10.5px; color:var(--text-2);">Ready</div>
                   </div>
                 </div>
@@ -1107,13 +983,13 @@
                   <div style="font-size:11px; color:var(--text-3);" id="card-bdt-clock">BDT --:--</div>
                 </div>
 
-                <div class="glass-card doc-card" id="card-open-leads" style="cursor:pointer;" title="Open Live Leads Preview">
+                <div class="glass-card doc-card">
                   <div class="card-top">
                     <div>
                       <div style="font-size:12.5px; font-weight:600;">Leads Doc</div>
-                      <div style="font-size:11px; color:var(--text-2);" id="lbl-doc-total-sub">Tap for Live Preview</div>
+                      <div style="font-size:11px; color:var(--text-2);">Batch 2 (#201+)</div>
                     </div>
-                    <a id="lnk-leads-doc" href="#connect" target="_blank" rel="noopener noreferrer" class="circle-btn" style="text-decoration:none;" title="Open Google Doc">↗</a>
+                    <a href="https://docs.google.com/document/d/1LYxdLrOM8QylD29Z-Is7TTRINHBtzd2daz0OqTVd0G8/edit?tab=t.0" target="_blank" rel="noopener noreferrer" class="circle-btn" style="text-decoration:none;" title="Open Google Doc">↗</a>
                   </div>
                   <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px;">
                     <span class="live-pill" style="padding:3px 9px; font-size:10.5px;"><span class="live-dot connected"></span>Watching</span>
@@ -1159,41 +1035,6 @@
         </div>
       </section>
 
-
-      <!-- ==================== LEADS LIVE PREVIEW VIEW ==================== -->
-      <section id="view-leads" class="view-panel">
-        <div class="subview-pad">
-          <div class="leads-toolbar">
-            <div>
-              <h2 style="font-size:18px; font-weight:600;">Leads Live Preview <span id="leads-total-badge" class="tel-pill tabular" style="margin-left:6px; vertical-align:middle;">0</span></h2>
-              <p style="font-size:12px; color:var(--text-2);">Tap any lead to inspect live Gmail draft/reply status, website &amp; notes.</p>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              <button id="btn-leads-sync" class="pill-btn">Refresh Live</button>
-              <a id="btn-leads-open-doc" href="https://docs.google.com/document/d/1LYxdLrOM8QylD29Z-Is7TTRINHBtzd2daz0OqTVd0G8/edit?tab=t.0" target="_blank" rel="noopener noreferrer" class="pill-btn primary" style="text-decoration:none; display:inline-flex; align-items:center;">Open Doc ↗</a>
-            </div>
-          </div>
-
-          <div class="leads-toolbar">
-            <div class="lead-filters" id="lead-filter-bar">
-              <button class="lead-filter-btn active" data-lfilter="all">All (<span id="lf-all">0</span>)</button>
-              <button class="lead-filter-btn" data-lfilter="Draft Ready">Draft Ready (<span id="lf-draft">0</span>)</button>
-              <button class="lead-filter-btn" data-lfilter="Sent">Sent (<span id="lf-sent">0</span>)</button>
-              <button class="lead-filter-btn" data-lfilter="Replied">Replied / Meeting (<span id="lf-replied">0</span>)</button>
-              <button class="lead-filter-btn" data-lfilter="New">New (<span id="lf-new">0</span>)</button>
-              <button class="lead-filter-btn" data-lfilter="Bounced">Bounced (<span id="lf-bounced">0</span>)</button>
-            </div>
-            <input id="leads-search" type="text" class="hero-search" placeholder="Search #num, business, email..." />
-          </div>
-
-          <div id="leads-sync-hint" style="display:none; padding:9px 13px; border-radius:12px; background:rgba(255,214,10,0.14); border:1px solid rgba(255,214,10,0.34); font-size:11.5px; color:#fff2b2;">
-            Showing live Gmail drafts &amp; replies. To also show all Google Doc leads here, update <span class="mono">Code.gs</span> (Deploy → Manage deployments → New version) and tap <strong>Refresh Live</strong>.
-          </div>
-
-          <div id="leads-live-list" class="leads-list"></div>
-        </div>
-      </section>
-
       <!-- ==================== MOBILE MEETINGS VIEW ==================== -->
       <section id="view-meetings" class="view-panel">
         <div class="subview-pad">
@@ -1226,7 +1067,7 @@
           <div class="glass-card" style="padding:16px;">
             <div class="card-title-row"><span class="status-dot"></span>Draft all new Doc leads (#201+)</div>
             <div class="card-sub">Daily ~7:00 PM BDT · Starts Dec 19, 2026</div>
-            <p style="font-size:12px; color:var(--text-2); margin-top:8px;">Reads newly added leads in your connected Google Doc, drafts outreach emails, and logs a new-lead brief.</p>
+            <p style="font-size:12px; color:var(--text-2); margin-top:8px;">Reads newly added leads after #200 in your Batch 2 Doc, saves personalized Gmail drafts, and logs a new-lead brief.</p>
           </div>
           <div class="glass-card" style="padding:16px;">
             <div class="card-title-row"><span class="status-dot"></span>Send 20 queued lead drafts</div>
@@ -1241,188 +1082,46 @@
         </div>
       </section>
 
-      <!-- ==================== GEMINI AI SETUP VIEW ==================== -->
-      <section id="view-ai" class="view-panel">
-        <div class="subview-pad" style="max-width:640px;">
-          <div>
-            <h2 style="font-size:18px; font-weight:600;">Gemini AI Lead &amp; Outreach Setup</h2>
-            <p style="font-size:12px; color:var(--text-2); line-height:1.5;">
-              Tell Gemini what service you sell and who you want to reach — generate your full automated outreach system in 1 click, or draft live emails right into your Gmail using a free Gemini API key.
-            </p>
-          </div>
-
-          <div class="glass-card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
-            <div class="card-title-row">1. Choose Your Target Niche &amp; Offer</div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Your Service / Offer</label>
-                <input id="ai-service" type="text" class="glass-input" placeholder="e.g. Short-form Video Editing (Reels &amp; Ads)" />
-              </div>
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Target Niche &amp; Country</label>
-                <input id="ai-niche" type="text" class="glass-input" placeholder="e.g. US Shopify D2C Brands &amp; Bakeries" />
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Daily Emails to Send</label>
-                <input id="ai-daily" type="number" min="5" max="100" value="20" class="glass-input mono" />
-              </div>
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Free Hook / Offer</label>
-                <input id="ai-hook" type="text" class="glass-input" placeholder="e.g. Free 15-sec sample edit" />
-              </div>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button id="btn-copy-gemini-prompt" class="pill-btn primary">Copy Full Gemini Autopilot Prompt</button>
-              <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="pill-btn" style="text-decoration:none;">Open Gemini ↗</a>
-            </div>
-            <div style="font-size:11px; color:var(--text-2); line-height:1.5;">
-              Paste the copied prompt into <strong>Gemini</strong> (signed in with your Gmail) — Gemini will collect leads into a Google Doc, draft personalized emails in your Gmail, and set up your daily autopilot + meeting-only escalation automatically.
-            </div>
-          </div>
-
-          <div class="glass-card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
-            <div class="card-top">
-              <div>
-                <div class="card-title-row">2. Live In-App Gemini Draft Generator (Optional)</div>
-                <div class="card-sub">Uses your free Google AI Studio key directly in browser</div>
-              </div>
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="mini-act primary">Get Free Key ↗</a>
-            </div>
-            <div>
-              <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Gemini API Key (Stored privately in your browser only)</label>
-              <input id="ai-key" type="password" class="glass-input mono" placeholder="AIzaSy..." />
-            </div>
-            <div>
-              <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Paste Leads (one per line: Business Name, email@domain.com, short note)</label>
-              <textarea id="ai-leads-input" rows="4" class="glass-input mono" style="height:auto; padding:10px 12px; resize:vertical;" placeholder="Northstar Coffee, founder@northstar.com, specialty roaster on IG&#10;Solstice Goods, hello@solstice.com, Shopify skincare brand"></textarea>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button id="btn-ai-draft" class="pill-btn primary">Generate Drafts with Gemini</button>
-              <button id="btn-push-drafts" class="pill-btn">Push Drafts to My Gmail</button>
-            </div>
-            <div id="ai-status" style="font-size:11.5px; color:var(--text-2);"></div>
-            <div id="ai-preview" class="ai-output-box" style="display:none;"></div>
-          </div>
-        </div>
-      </section>
-
       <!-- ==================== CONNECT VIEW ==================== -->
       <section id="view-connect" class="view-panel">
-        <div class="subview-pad" style="max-width:640px;">
+        <div class="subview-pad" style="max-width:600px;">
           <div>
-            <h2 style="font-size:18px; font-weight:600;">Connect Your Own Gmail Workspace</h2>
-            <p style="font-size:12px; color:var(--text-2); line-height:1.5;">
-              100% private &amp; free — runs directly in <strong>your own Google Account</strong> and saves settings only in your browser. Generate your personal script below, deploy it on <span class="mono">script.google.com</span>, and connect in 2 minutes.
-            </p>
+            <h2 style="font-size:18px; font-weight:600;">Connect Live Bridge</h2>
+            <p style="font-size:12px; color:var(--text-2);">Deploy <span class="mono">apps-script/Code.gs</span> on script.google.com under rahanul052@gmail.com, then paste the Web App URL and API Secret below.</p>
           </div>
-
-          <!-- Card 1: Connect Live Bridge -->
           <div class="glass-card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
-            <div class="card-title-row">1. Connect Live Apps Script Bridge</div>
             <div>
               <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">Apps Script Web App URL</label>
               <input id="inp-url" type="url" class="glass-input mono" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
             <div>
               <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">API Secret Token</label>
-              <input id="inp-token" type="password" class="glass-input mono" placeholder="Matches API_SECRET in your Code.gs" />
+              <input id="inp-token" type="password" class="glass-input mono" placeholder="Matches API_SECRET in Code.gs" />
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:10px; padding-top:4px;">
               <button id="btn-save-bridge" class="pill-btn primary">Connect &amp; Sync Live</button>
-              <button id="btn-disconnect" class="pill-btn">Disconnect (Demo Mode)</button>
+              <button id="btn-disconnect" class="pill-btn">Disconnect</button>
             </div>
             <div id="bridge-msg" style="font-size:11.5px; color:var(--text-2);"></div>
           </div>
 
-          <!-- Card 2: 1-Click Personal Code.gs Generator -->
           <div class="glass-card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
             <div class="card-top">
               <div>
-                <div class="card-title-row">2. 1-Click Personal Script Generator</div>
-                <div class="card-sub">Pre-fills Code.gs privately in your browser (zero server upload)</div>
-              </div>
-              <a href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer" class="mini-act primary">Open Apps Script ↗</a>
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Choose API Secret</label>
-                <div style="display:flex; gap:6px;">
-                  <input id="gen-secret" type="text" class="glass-input mono" placeholder="my-secret-key-2026" />
-                  <button id="btn-gen-rand" class="pill-btn" style="padding:0 12px; min-height:36px;" title="Generate Random Secret">↻</button>
-                </div>
-              </div>
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Leads Google Doc URL or ID (Optional)</label>
-                <input id="gen-doc" type="text" class="glass-input mono" placeholder="https://docs.google.com/document/d/..." />
+                <div class="card-title-row"><span id="alert-dot" class="status-dot amber"></span>Instant Phone Call Meeting Alerts</div>
+                <div class="card-sub">Works 24/7 even when laptop is off (5-min Apps Script trigger)</div>
               </div>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Your Mobile (Direct SIM Call)</label>
-                <input id="gen-tw-to" type="text" class="glass-input mono" placeholder="+1... or +8801..." />
-              </div>
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Twilio From Number (Optional)</label>
-                <input id="gen-tw-from" type="text" class="glass-input mono" placeholder="+1XXXXXXXXXX" />
-              </div>
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Twilio Account SID (Optional)</label>
-                <input id="gen-tw-sid" type="text" class="glass-input mono" placeholder="ACxxxxxxxx..." />
-              </div>
-              <div>
-                <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Twilio Auth Token (Optional)</label>
-                <input id="gen-tw-tok" type="password" class="glass-input mono" placeholder="Twilio Auth Token" />
-              </div>
-            </div>
-            <div>
-              <label style="font-size:11px; color:var(--text-2); display:block; margin-bottom:4px;">Or Free Telegram Call Username via @CallMeBot_txtbot (Optional)</label>
-              <input id="gen-tg" type="text" class="glass-input mono" placeholder="@your_telegram_username" />
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button id="btn-copy-codegs" class="pill-btn primary">Copy My Ready Code.gs</button>
-              <button id="btn-download-codegs" class="pill-btn">Download Code.gs</button>
-            </div>
-            <div style="font-size:11px; color:var(--text-2); line-height:1.5;">
-              Paste into Apps Script → <strong>Deploy → New deployment → Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>). For 24/7 phone calls, add a 5-min trigger on <span class="mono">checkMeetingsAndAlert</span>.
-            </div>
-          </div>
-
-          <!-- Card 3: Your Profile, Booking Link & Test Call -->
-          <div class="glass-card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
-            <div class="card-top">
-              <div>
-                <div class="card-title-row"><span id="alert-dot" class="status-dot amber"></span>3. Your Profile &amp; Meeting Alerts</div>
-                <div class="card-sub">Personalizes Quick Reply, Portfolio copy chip &amp; Test Call</div>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
-              <div>
-                <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">Your Display Name</label>
-                <input id="inp-name" type="text" class="glass-input" placeholder="e.g. Alex Rivera" />
-              </div>
-              <div>
-                <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">Portfolio / Website URL</label>
-                <input id="inp-portfolio" type="url" class="glass-input mono" placeholder="https://yourportfolio.com" />
-              </div>
-            </div>
+            <p style="font-size:12px; color:var(--text-2); line-height:1.5;">
+              <strong>Direct SIM Call (+8801871554448):</strong> Paste your Twilio <span class="mono">TWILIO_SID</span>, <span class="mono">TWILIO_TOKEN</span> &amp; <span class="mono">TWILIO_FROM</span> inside <span class="mono">apps-script/Code.gs</span> (your number is pre-filled), then add a 5-min trigger on <span class="mono">checkMeetingsAndAlert</span>.
+            </p>
             <div>
               <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">Booking Link (Google Calendar Appointment Schedule / Calendly)</label>
               <input id="inp-booking" type="url" class="glass-input mono" placeholder="https://calendar.app.google/..." />
             </div>
-            <div>
-              <label style="font-size:11.5px; color:var(--text-2); display:block; margin-bottom:5px;">Leads Google Doc URL (Optional — powers overview shortcut)</label>
-              <input id="inp-doc-url" type="url" class="glass-input mono" placeholder="https://docs.google.com/document/d/..." />
-            </div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-              <label class="pill-btn" style="cursor:pointer;">
-                Upload Avatar
-                <input id="inp-avatar" type="file" accept="image/*" style="display:none;" />
-              </label>
-              <button id="btn-reset-avatar" class="pill-btn">Reset Avatar</button>
-              <button id="btn-save-booking" class="pill-btn primary">Save Profile</button>
-              <button id="btn-test-alert" class="pill-btn">Send Test Call / Alert</button>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button id="btn-save-booking" class="pill-btn">Save Booking Link</button>
+              <button id="btn-test-alert" class="pill-btn primary">Send Test Call / Alert</button>
             </div>
             <div id="alert-msg" style="font-size:11.5px; color:var(--text-2);"></div>
           </div>
@@ -1452,10 +1151,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       <span>Home</span>
     </button>
-    <button class="dock-btn" data-nav="leads">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
-      <span>Leads</span>
-    </button>
     <button class="dock-btn" data-nav="queue">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
       <span>Queue</span>
@@ -1468,15 +1163,11 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
       <span>Schedule</span>
     </button>
-    <button class="dock-btn" data-nav="ai">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 6.2L20.5 12l-6.3 2.8L12 21l-2.2-6.2L3.5 12l6.3-2.8L12 3z"/></svg>
-      <span>AI Setup</span>
-    </button>
     <button class="dock-btn" data-nav="connect">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       <span>Connect</span>
     </button>
-    <div class="dock-avatar" title="Your Profile"><img src="./assets/avatar.webp" alt="Profile" class="profile-img" /></div>
+    <div class="dock-avatar" title="Nahidul Islam Rahan"><img src="./assets/avatar.webp" alt="Nahidul Islam Rahan" class="profile-img" /></div>
   </nav>
 
   <!-- Live Send Confirmation Modal -->
@@ -1492,93 +1183,26 @@
     </div>
   </div>
 
-  <!-- Spatial Glass Continue with Gmail / Workspace Switcher -->
-  <div id="auth-overlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="Sign in with Gmail">
-    <div class="glass-shell auth-card">
-      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
-        <div class="mini-profile-avatar" style="width:58px; height:58px;"><img src="./assets/avatar.webp" alt="Outreach" class="profile-img" /></div>
-        <div>
-          <h2 style="font-size:20px; font-weight:600; letter-spacing:-0.02em;">Outreach Spatial Command</h2>
-          <p style="font-size:12px; color:var(--text-2); margin-top:4px; line-height:1.45;">
-            Sign in with your Gmail address to open your private outreach workspace, or try Demo Mode.
-          </p>
-        </div>
-      </div>
-
-      <div id="saved-accts-wrap" style="display:none; flex-direction:column; gap:6px;">
-        <div style="font-size:10.5px; color:var(--text-3); text-align:left; text-transform:uppercase; letter-spacing:0.06em;">Your Saved Workspaces</div>
-        <div id="saved-accts-list" class="saved-acct-list"></div>
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:10px; text-align:left;">
-        <input id="auth-email-inp" type="email" class="glass-input" placeholder="you@gmail.com" autocomplete="email" />
-        <button id="btn-auth-gmail" class="pill-btn primary" style="width:100%; justify-content:center; gap:8px;">
-          <span>Continue with Gmail</span>
-        </button>
-        <button id="btn-auth-demo" class="pill-btn" style="width:100%; justify-content:center;">
-          Explore Demo Workspace
-        </button>
-      </div>
-      <div style="font-size:10.5px; color:var(--text-3); line-height:1.4;">
-        100% private &amp; free — every account's settings stay isolated in your browser and connect only to your own Google Apps Script.
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="toast"></div>
 
   <script>
-    const ACTIVE_ACCT_KEY = 'outreach_active_account_v3';
-    const SAVED_ACCTS_KEY = 'outreach_saved_accounts_v3';
-    function getActiveAccount() { try { return (localStorage.getItem(ACTIVE_ACCT_KEY) || 'rahanul052@gmail.com').trim().toLowerCase(); } catch { return 'rahanul052@gmail.com'; } }
-    function getStoreKey(email) { return 'outreach_ws_v3:' + (email || 'demo'); }
-    function getSavedAccounts() { try { return JSON.parse(localStorage.getItem(SAVED_ACCTS_KEY) || '[]'); } catch { return []; } }
-    function registerAccount(email) {
-      if (!email || email === 'demo') return;
-      const list = getSavedAccounts().filter(e => e !== email);
-      list.unshift(email);
-      try { localStorage.setItem(SAVED_ACCTS_KEY, JSON.stringify(list.slice(0, 8))); } catch {}
-    }
-
-    const DEMO_DRAFTS = [
-      { draftId: 'demo-1', to: 'founder@northstarcoffee.example', subject: 'Quick video idea for Northstar Coffee', business: 'Northstar Coffee', snippet: 'Hi team — loved your latest seasonal roast launch. I put together two short Reel concepts that could boost product clicks...', date: 'Demo · Today' },
-      { draftId: 'demo-2', to: 'hello@solsticegoods.example', subject: 'Short-form product ads for Solstice Goods', business: 'Solstice Goods', snippet: 'Hey there — noticed your Shopify product pages have great photography. Turning those into 15s vertical video ads...', date: 'Demo · Today' },
-      { draftId: 'demo-3', to: 'team@harborfitness.example', subject: 'Reels & Shorts idea for Harbor Fitness', business: 'Harbor Fitness', snippet: 'Hi Harbor team — saw your member transformation clips on Instagram. Happy to send a free 15-second sample edit...', date: 'Demo · Today' }
-    ];
-
-    const DEMO_BRIEFS = [
-      { id: 'demo-meet-1', date: 'Demo · Just now', category: 'Meeting', sender: 'Sarah (Northstar Coffee)', title: 'Re: Quick video idea for Northstar Coffee', body: 'Love the sample! Are you free tomorrow at 11 AM EST for a quick 15-minute call to discuss a monthly package?', unread: true },
-      { id: 'demo-leads-1', date: 'Demo · Today', category: 'New Leads', sender: 'Google Doc', title: 'Connect your Gmail to sync live drafts & leads', body: 'Open the Connect tab to generate your private 1-click Apps Script and link your own Gmail workspace.', unread: false }
-    ];
+    const STORE_KEY = 'outreach_spatial_v2';
 
     const INITIAL_STATE = {
       bridgeUrl: '',
       bridgeToken: '',
-      accountEmail: 'rahanul052@gmail.com',
-      userName: 'Nahidul Islam Rahan',
-      portfolioUrl: 'https://nahidulislamrahan.vercel.app',
-      docUrl: 'https://docs.google.com/document/d/1LYxdLrOM8QylD29Z-Is7TTRINHBtzd2daz0OqTVd0G8/edit?tab=t.0',
-      customAvatar: '',
       autoSync: true,
-      dialCount: 3,
-      lastSynced: 'Demo Mode · Connect Gmail',
-      totalDrafts: 3,
-      totalSent: 18,
-      newLeadsCount: 2,
+      dialCount: 20,
+      lastSynced: 'Snapshot: Dec 18, 2026',
+      totalDrafts: 207,
+      totalSent: 49,
+      newLeadsCount: 0,
       bouncesCount: 0,
-      followUpsDue: 4,
+      followUpsDue: 0,
       alertsConfigured: false,
-      alertLabel: '',
       bookingLink: '',
-      aiService: '',
-      aiNiche: '',
-      aiDaily: 20,
-      aiHook: '',
-      aiKey: '',
-      docTotalLeads: 200,
-      leads: [],
-      drafts: DEMO_DRAFTS,
-      briefs: DEMO_BRIEFS
+      drafts: [],
+      briefs: []
     };
 
     let state = loadState();
@@ -1590,25 +1214,12 @@
     let meetingsOnly = false;
     let pollId = null;
     let visibleLimit = 40;
-    let leadFilter = 'all';
-    let expandedLeadKey = null;
-    let leadsVisibleLimit = 60;
 
-
-    function loadState(acctOverride) {
-      const acct = acctOverride !== undefined ? acctOverride : getActiveAccount();
-      try {
-        const raw = localStorage.getItem(getStoreKey(acct));
-        if (raw) return { ...INITIAL_STATE, ...JSON.parse(raw) };
-      } catch (e) {}
-      const fresh = JSON.parse(JSON.stringify(INITIAL_STATE));
-      if (acct && acct !== 'demo') fresh.accountEmail = acct;
-      return fresh;
+    function loadState() {
+      try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...INITIAL_STATE, ...JSON.parse(raw) }; } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_STATE));
     }
-    function saveState() {
-      const acct = getActiveAccount() || 'demo';
-      try { localStorage.setItem(getStoreKey(acct), JSON.stringify(state)); } catch (e) {}
-    }
+    function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
     function isConnected() { return Boolean(state.bridgeUrl && state.bridgeUrl.startsWith('https://') && state.bridgeToken); }
     function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function toast(msg) {
@@ -1819,7 +1430,7 @@
       const html = !items.length
         ? `<div style="padding:26px 10px; text-align:center; color:var(--text-2); font-size:12px;">
              <div style="font-weight:600; color:#fff; margin-bottom:4px;">${meetingsOnly ? 'No meetings waiting' : 'Inbox clear'}</div>
-             Routine replies &amp; opt-outs are handled autonomously. Meeting-ready leads &amp; New Leads updates appear here live.
+             Routine replies &amp; opt-outs are handled autonomously. Meeting-ready leads &amp; Doc #201+ updates appear here live.
            </div>`
         : items.map(b => {
             const initials = (b.sender || 'L').replace(/[^A-Za-z ]/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'L';
@@ -1853,16 +1464,7 @@
     function renderHeaderStatus() {
       const live = isConnected();
       document.getElementById('hero-live-dot').classList.toggle('connected', live);
-      document.getElementById('hero-live-label').textContent = live ? 'Live Gmail' : 'Demo Mode';
-      document.getElementById('lbl-account-email').textContent = live ? (state.accountEmail || 'Connected Gmail') : 'Demo Workspace · Connect Gmail';
-      const docLinkEl = document.getElementById('lnk-leads-doc');
-      if (docLinkEl) {
-        if (state.docUrl) { docLinkEl.href = state.docUrl; docLinkEl.target = '_blank'; }
-        else { docLinkEl.href = '#connect'; docLinkEl.removeAttribute('target'); }
-      }
-      if (state.customAvatar) {
-        document.querySelectorAll('.profile-img').forEach(img => { img.src = state.customAvatar; });
-      }
+      document.getElementById('hero-live-label').textContent = live ? 'Live Gmail' : 'Bridge Offline';
       document.getElementById('dial-status-dot').classList.toggle('amber', !live);
       document.getElementById('mob-dot').classList.toggle('amber', !live);
       document.getElementById('t-drafts').textContent = state.totalDrafts;
@@ -1871,22 +1473,8 @@
       document.getElementById('t-fu').textContent = state.followUpsDue || 0;
       document.getElementById('t-bounce').textContent = state.bouncesCount || 0;
       document.getElementById('alert-dot').classList.toggle('amber', !state.alertsConfigured);
-      document.getElementById('hero-call-dot').classList.toggle('amber', !state.alertsConfigured);
-      document.getElementById('hero-call-label').textContent = state.alertsConfigured ? (state.alertLabel || 'Call Armed') : 'Call Off';
       document.getElementById('inp-booking').value = state.bookingLink || '';
-      document.getElementById('inp-name').value = state.userName || '';
-      document.getElementById('inp-portfolio').value = state.portfolioUrl || '';
-      document.getElementById('inp-doc-url').value = state.docUrl || '';
-      document.getElementById('ai-service').value = state.aiService || '';
-      document.getElementById('ai-niche').value = state.aiNiche || '';
-      document.getElementById('ai-daily').value = state.aiDaily || 20;
-      document.getElementById('ai-hook').value = state.aiHook || '';
-      document.getElementById('ai-key').value = state.aiKey || '';
       document.getElementById('card-new-leads').textContent = '+' + (state.newLeadsCount || 0);
-      const docSub = document.getElementById('lbl-doc-total-sub');
-      if (docSub) docSub.textContent = (state.leads && state.leads.length ? state.leads.length : (state.docTotalLeads || state.drafts.length)) + ' leads · Live Preview';
-      const openDocBtn = document.getElementById('btn-leads-open-doc');
-      if (openDocBtn && state.docUrl) openDocBtn.href = state.docUrl;
       document.getElementById('lbl-last-sync').textContent = state.lastSynced;
       document.getElementById('inp-url').value = state.bridgeUrl || '';
       document.getElementById('inp-token').value = state.bridgeToken || '';
@@ -1903,172 +1491,12 @@
       document.getElementById('card-bdt-clock').textContent = 'BDT ' + bdt;
     }
 
-    function getDisplayLeads() {
-      if (Array.isArray(state.leads) && state.leads.length) return state.leads;
-      // Fallback synthesis from synced Gmail drafts + briefs when older Code.gs is deployed
-      const list = [];
-      const seen = new Set();
-      let idx = 1;
-      (state.briefs || []).forEach(b => {
-        if (b.category === 'Meeting' || b.category === 'Handled Reply' || b.category === 'Bounce') {
-          const key = (b.email || b.sender || b.title || '').toLowerCase();
-          if (seen.has(key)) return;
-          seen.add(key);
-          list.push({
-            number: idx++,
-            business: b.sender || b.title || 'Lead',
-            email: b.email || '',
-            website: '',
-            note: '',
-            status: b.category === 'Meeting' ? 'Meeting' : (b.category === 'Bounce' ? 'Bounced' : 'Replied'),
-            draftId: '',
-            previewSubject: b.title || '',
-            previewBody: b.body || '',
-            threadUrl: b.threadUrl || '',
-            date: b.date || ''
-          });
-        }
-      });
-      (state.drafts || []).forEach(d => {
-        const em = (d.to || '').toLowerCase();
-        if (em && seen.has(em)) return;
-        if (em) seen.add(em);
-        list.push({
-          number: idx++,
-          business: d.business || d.subject || d.to || 'Lead',
-          email: d.to || '',
-          website: '',
-          note: '',
-          status: 'Draft Ready',
-          draftId: d.draftId || '',
-          previewSubject: d.subject || '',
-          previewBody: d.snippet || '',
-          threadUrl: '',
-          date: d.date || ''
-        });
-      });
-      return list;
-    }
-
-    function statusClass(st) {
-      if (st === 'Meeting') return 'st-meeting';
-      if (st === 'Replied') return 'st-replied';
-      if (st === 'Draft Ready') return 'st-draft';
-      if (st === 'Sent') return 'st-sent';
-      if (st === 'Bounced') return 'st-bounced';
-      return 'st-new';
-    }
-
-    function renderLeadsPreview() {
-      const container = document.getElementById('leads-live-list');
-      if (!container) return;
-      const allLeads = getDisplayLeads();
-      const hintEl = document.getElementById('leads-sync-hint');
-      if (hintEl) hintEl.style.display = (isConnected() && (!state.leads || !state.leads.length)) ? 'block' : 'none';
-
-      const counts = { all: allLeads.length, draft: 0, sent: 0, replied: 0, newL: 0, bounced: 0 };
-      allLeads.forEach(l => {
-        if (l.status === 'Draft Ready') counts.draft++;
-        else if (l.status === 'Sent') counts.sent++;
-        else if (l.status === 'Meeting' || l.status === 'Replied') counts.replied++;
-        else if (l.status === 'Bounced') counts.bounced++;
-        else counts.newL++;
-      });
-
-      document.getElementById('leads-total-badge').textContent = counts.all;
-      document.getElementById('lf-all').textContent = counts.all;
-      document.getElementById('lf-draft').textContent = counts.draft;
-      document.getElementById('lf-sent').textContent = counts.sent;
-      document.getElementById('lf-replied').textContent = counts.replied;
-      document.getElementById('lf-new').textContent = counts.newL;
-      document.getElementById('lf-bounced').textContent = counts.bounced;
-
-      const q = (document.getElementById('leads-search')?.value || '').toLowerCase().trim();
-      const filtered = allLeads.filter(l => {
-        if (leadFilter === 'Replied') {
-          if (l.status !== 'Replied' && l.status !== 'Meeting') return false;
-        } else if (leadFilter !== 'all' && l.status !== leadFilter) {
-          return false;
-        }
-        if (!q) return true;
-        return (`#${l.number} ${l.business} ${l.email} ${l.website} ${l.note} ${l.previewSubject}`).toLowerCase().includes(q);
-      });
-
-      if (!filtered.length) {
-        container.innerHTML = `<div style="padding:28px 12px; text-align:center; color:var(--text-2);">No leads match this filter yet. Tap <strong>Refresh Live</strong> to sync from your Google Doc &amp; Gmail.</div>`;
-        return;
-      }
-
-      const slice = filtered.slice(0, leadsVisibleLimit);
-      container.innerHTML = slice.map(l => {
-        const key = String(l.number) + ':' + (l.email || l.business);
-        const isOpen = expandedLeadKey === key;
-        const gmailLink = l.threadUrl || ('https://mail.google.com/mail/u/0/#search/' + encodeURIComponent(l.email || l.business || ''));
-        return `
-          <div class="lead-card ${isOpen ? 'open' : ''}">
-            <div class="lead-row" data-lead-key="${esc(key)}">
-              <div class="lead-num tabular">#${esc(l.number)}</div>
-              <div class="lead-biz">${esc(l.business)}</div>
-              <div class="lead-em mono">${esc(l.email || 'No email in Doc')}</div>
-              <span class="lead-status ${statusClass(l.status)}">${esc(l.status)}</span>
-            </div>
-            ${isOpen ? `
-              <div class="lead-drawer">
-                <div class="lead-meta-grid">
-                  <span><strong>Email:</strong> <span class="mono">${esc(l.email || '—')}</span></span>
-                  ${l.website ? `<span><strong>Site:</strong> <a href="${esc(l.website)}" target="_blank" rel="noopener noreferrer" style="color:#5ac8fa; text-decoration:none;">${esc(l.website)} ↗</a></span>` : ''}
-                  ${l.date ? `<span><strong>Updated:</strong> ${esc(l.date)}</span>` : ''}
-                </div>
-                ${(l.previewSubject || l.previewBody) ? `
-                  <div class="lead-preview-box">${l.previewSubject ? `<div style="color:#fff; font-weight:600; margin-bottom:4px;">${esc(l.previewSubject)}</div>` : ''}${esc(l.previewBody || l.note || '')}</div>
-                ` : ''}
-                <div class="msg-actions" style="margin-top:2px;">
-                  ${l.email ? `<button class="mini-act" data-lead-copy="${esc(l.email)}">Copy Email</button>` : ''}
-                  ${l.website ? `<a class="mini-act" href="${esc(l.website)}" target="_blank" rel="noopener noreferrer">Visit Site ↗</a>` : ''}
-                  <a class="mini-act primary" href="${esc(gmailLink)}" target="_blank" rel="noopener noreferrer">Open Gmail ↗</a>
-                  ${l.draftId ? `<button class="mini-act primary" data-lead-send="${esc(l.draftId)}">Send This Draft</button>` : ''}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('') + (filtered.length > leadsVisibleLimit ? `<button id="btn-leads-more" class="pill-btn" style="margin:6px auto 2px; display:block;">Show more (${filtered.length - leadsVisibleLimit} remaining)</button>` : '');
-
-      container.querySelectorAll('[data-lead-key]').forEach(row => {
-        row.addEventListener('click', () => {
-          const k = row.getAttribute('data-lead-key');
-          expandedLeadKey = expandedLeadKey === k ? null : k;
-          renderLeadsPreview();
-        });
-      });
-      container.querySelectorAll('[data-lead-copy]').forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const em = btn.getAttribute('data-lead-copy');
-          try { await navigator.clipboard.writeText(em); } catch {}
-          toast('Copied ' + em);
-        });
-      });
-      container.querySelectorAll('[data-lead-send]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const did = btn.getAttribute('data-lead-send');
-          selectedIds.clear();
-          selectedIds.add(did);
-          openSendConfirm();
-        });
-      });
-      const moreBtn = document.getElementById('btn-leads-more');
-      if (moreBtn) moreBtn.addEventListener('click', () => { leadsVisibleLimit += 80; renderLeadsPreview(); });
-    }
-
     function renderAll() {
       renderHeaderStatus();
       renderDial();
       renderQueueRing();
       renderCapsuleBars();
       renderQueueLists();
-      renderLeadsPreview();
       renderMessagesPanels();
     }
 
@@ -2089,10 +1517,6 @@
         if (typeof data.bouncesCount === 'number') state.bouncesCount = data.bouncesCount;
         if (typeof data.followUpsDue === 'number') state.followUpsDue = data.followUpsDue;
         if (typeof data.alertsConfigured === 'boolean') state.alertsConfigured = data.alertsConfigured;
-        if (typeof data.alertLabel === 'string') state.alertLabel = data.alertLabel;
-        if (data.accountEmail) state.accountEmail = data.accountEmail;
-        if (typeof data.docTotalLeads === 'number') state.docTotalLeads = data.docTotalLeads;
-        if (Array.isArray(data.leads)) state.leads = data.leads;
         if (Array.isArray(data.drafts)) state.drafts = data.drafts;
         if (Array.isArray(data.briefs)) {
           const localSends = state.briefs.filter(b => String(b.id).startsWith('send-'));
@@ -2120,7 +1544,7 @@
       if (!targets.length) { toast('No drafts loaded — tap Sync first'); return; }
 
       window.__pendingTargets = targets;
-      document.getElementById('modal-sub').textContent = `Send ${targets.length} real Gmail draft${targets.length === 1 ? '' : 's'} immediately from ${state.accountEmail || 'your connected Gmail'}?`;
+      document.getElementById('modal-sub').textContent = `Send ${targets.length} real Gmail draft${targets.length === 1 ? '' : 's'} immediately from rahanul052@gmail.com?`;
       document.getElementById('modal-list').innerHTML = targets.map(d => `
         <div class="modal-row">
           <span style="font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(d.subject || d.business)}</span>
@@ -2153,7 +1577,7 @@
           category: 'Sent Batch',
           sender: 'Live Send',
           title: `Sent ${n} drafts live`,
-          body: `Sent from ${state.accountEmail || 'your Gmail'}. Remaining drafts: ${res.remainingDrafts ?? state.totalDrafts}.`,
+          body: `Sent from rahanul052@gmail.com. Remaining drafts: ${res.remainingDrafts ?? state.totalDrafts}.`,
           unread: true
         });
         saveState();
@@ -2223,27 +1647,6 @@
     document.getElementById('q-search').addEventListener('input', debouncedQueue);
     document.getElementById('full-q-search').addEventListener('input', debouncedQueue);
 
-    const docCardEl = document.getElementById('card-open-leads');
-    if (docCardEl) {
-      docCardEl.addEventListener('click', (e) => {
-        if (e.target.closest('a')) return;
-        switchNav('leads');
-      });
-    }
-    document.getElementById('btn-leads-sync').addEventListener('click', () => syncLive(false));
-    document.querySelectorAll('[data-lfilter]').forEach(b => b.addEventListener('click', () => {
-      leadFilter = b.getAttribute('data-lfilter');
-      document.querySelectorAll('[data-lfilter]').forEach(x => x.classList.toggle('active', x === b));
-      leadsVisibleLimit = 60;
-      renderLeadsPreview();
-    }));
-    let __lst;
-    document.getElementById('leads-search').addEventListener('input', () => {
-      clearTimeout(__lst);
-      __lst = setTimeout(() => { leadsVisibleLimit = 60; renderLeadsPreview(); }, 120);
-    });
-
-
     document.getElementById('btn-save-bridge').addEventListener('click', () => {
       state.bridgeUrl = document.getElementById('inp-url').value.trim();
       state.bridgeToken = document.getElementById('inp-token').value.trim();
@@ -2257,99 +1660,10 @@
     });
 
 
-    const PUBLIC_CODE_GS_TEMPLATE = "/**\n * Outreach \u2014 Spatial Command (Personal Gmail + Google Doc Live Leads Bridge)\n * Runs 100% privately inside YOUR own Google account.\n *\n * SETUP / UPDATE:\n * 1. Open https://script.google.com -> open your project -> paste this file.\n * 2. Set API_SECRET to your private passphrase (matches the Connect tab).\n * 3. (Optional) Fill TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM (or TELEGRAM_CALL_USER) for 24/7 phone call alerts.\n * 4. Click Deploy -> Manage deployments -> Edit (pencil) -> Version: New version -> Deploy.\n *    (If first time: Deploy -> New deployment -> Web app -> Execute as: Me, Who has access: Anyone.)\n * 5. For 24/7 phone calls even when laptop is off:\n *    Left menu -> Triggers -> + Add Trigger -> checkMeetingsAndAlert -> Time-driven -> Every 5 minutes -> Save.\n */\n\nconst API_SECRET = 'CHANGE_THIS_TO_YOUR_SECRET_TOKEN';\nconst DOC_ID = '1LYxdLrOM8QylD29Z-Is7TTRINHBtzd2daz0OqTVd0G8'; // Your Leads Google Doc ID\nconst BASELINE_LEAD_COUNT = 200;  // Tracks new leads added after #200\nconst DRAFT_DAYS_LOOKBACK = 30;   // Include Gmail drafts created/updated within the last N days\n\n// --- #1 DIRECT SIM / MOBILE PHONE CALL via Twilio (Optional \u2014 rings your phone with no internet/app needed) ---\nconst TWILIO_SID = '';            // e.g. 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'\nconst TWILIO_TOKEN = '';          // Your Twilio Auth Token\nconst TWILIO_FROM = '';           // Your Twilio From / Trial Number (e.g. '+1XXXXXXXXXX')\nconst TWILIO_TO = '+8801871554448'; // Your Mobile Number with country code\n\n// --- Optional Free Backup Channels ---\nconst TELEGRAM_CALL_USER = '';    // Free Telegram Voice Call via @CallMeBot_txtbot (e.g. '@username')\nconst WHATSAPP_PHONE = '';        // Free CallMeBot WhatsApp text (digits with country code, no +)\nconst CALLMEBOT_API_KEY = '';     // API key from CallMeBot WhatsApp bot\nconst NTFY_TOPIC = '';            // Free urgent mobile push alarm topic (ntfy.sh)\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction isAuthorized(token) {\n  if (!API_SECRET || API_SECRET === 'CHANGE_THIS_TO_YOUR_SECRET_TOKEN') return false;\n  return Boolean(token && token === API_SECRET);\n}\n\nfunction getDraftCutoffMs() {\n  const days = Math.max(1, Number(DRAFT_DAYS_LOOKBACK) || 30);\n  return Date.now() - days * 24 * 60 * 60 * 1000;\n}\n\nfunction extractLeadName(subject, fallbackEmail) {\n  if (!subject) return fallbackEmail || 'Lead';\n  return subject\n    .trim()\n    .replace(/^Re:\\s*/i, '')\n    .replace(/^Fwd:\\s*/i, '')\n    .trim() || fallbackEmail || 'Lead';\n}\n\nfunction extractEmailsFromText(text) {\n  return (String(text || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g) || []);\n}\n\nfunction extractWebsiteFromText(text) {\n  const s = String(text || '');\n  const urlMatch = s.match(/https?:\\/\\/[^\\s|,;)>\\]\"']+/i);\n  if (urlMatch) return urlMatch[0].replace(/[.,;]+$/, '');\n  const wwwMatch = s.match(/\\bwww\\.[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}(?:\\/[^\\s|,;)>\\]\"']*)?/i);\n  if (wwwMatch) return 'https://' + wwwMatch[0].replace(/[.,;]+$/, '');\n  return '';\n}\n\nfunction getLeadDrafts() {\n  const allDrafts = GmailApp.getDrafts();\n  const cutoffMs = getDraftCutoffMs();\n  const leadDrafts = [];\n\n  for (let i = 0; i < allDrafts.length; i++) {\n    const draft = allDrafts[i];\n    const msg = draft.getMessage();\n    const to = (msg.getTo() || '').trim();\n    const msgDate = msg.getDate();\n    if (!to || !msgDate || msgDate.getTime() < cutoffMs) continue;\n\n    const subject = (msg.getSubject() || '').trim();\n    const snippet = leadDrafts.length < 80\n      ? (msg.getPlainBody() || '').trim().slice(0, 320)\n      : '';\n\n    leadDrafts.push({\n      draftId: draft.getId(),\n      to: to,\n      subject: subject || '(No subject)',\n      business: extractLeadName(subject, to),\n      snippet: snippet,\n      date: Utilities.formatDate(msgDate, Session.getScriptTimeZone(), 'MMM d, h:mm a')\n    });\n  }\n  return leadDrafts;\n}\n\nfunction parseDocLeads(forceRefresh) {\n  const result = {\n    docTotalLeads: 0,\n    newLeadsCount: 0,\n    newLeads: [],\n    leads: [],\n    allDocEmails: {}\n  };\n  if (!DOC_ID || !DOC_ID.trim()) return result;\n\n  const cache = CacheService.getScriptCache();\n  if (!forceRefresh) {\n    const cached = cache.get('doc_leads_live_v2');\n    if (cached) {\n      try { return JSON.parse(cached); } catch (e) {}\n    }\n  }\n\n  try {\n    const doc = DocumentApp.openById(DOC_ID.trim());\n    const body = doc.getBody();\n    const bodyText = body.getText() || '';\n\n    const emailMatches = extractEmailsFromText(bodyText);\n    for (let i = 0; i < emailMatches.length; i++) {\n      result.allDocEmails[emailMatches[i].toLowerCase()] = true;\n    }\n\n    const lines = bodyText.split(/\\r?\\n/);\n    let maxNum = 0;\n    const parsedLeads = [];\n    let current = null;\n\n    function pushCurrent() {\n      if (!current) return;\n      const fullBlock = current.rawLines.join(' ');\n      const emails = extractEmailsFromText(fullBlock);\n      const email = emails.length ? emails[0].toLowerCase() : '';\n      const website = extractWebsiteFromText(fullBlock);\n      let business = current.header\n        .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g, '')\n        .replace(/https?:\\/\\/\\S+/gi, '')\n        .replace(/^[\\s\\-\u2013\u2014:|\u2022]+|[\\s\\-\u2013\u2014:|\u2022]+$/g, '')\n        .trim();\n      if (!business && email) business = email.split('@')[1] || email;\n      const note = current.rawLines\n        .slice(1)\n        .join(' \u00b7 ')\n        .replace(/\\s+/g, ' ')\n        .trim()\n        .slice(0, 220);\n\n      parsedLeads.push({\n        number: current.number,\n        business: business.slice(0, 90) || ('Lead #' + current.number),\n        email: email,\n        website: website,\n        note: note || current.header.slice(0, 180)\n      });\n      current = null;\n    }\n\n    for (let i = 0; i < lines.length; i++) {\n      const line = lines[i].trim();\n      if (!line) continue;\n      const match = line.match(/^#?(\\d{1,4})[.)\\s-]+(.+)$/);\n      if (match) {\n        const num = parseInt(match[1], 10);\n        if (num > 0 && num < 5000) {\n          pushCurrent();\n          if (num > maxNum) maxNum = num;\n          current = { number: num, header: match[2].trim(), rawLines: [match[2].trim()] };\n          continue;\n        }\n      }\n      if (current && current.rawLines.length < 8) {\n        current.rawLines.push(line);\n      }\n    }\n    pushCurrent();\n\n    // Fallback if doc uses unnumbered email lines\n    if (!parsedLeads.length && emailMatches.length) {\n      const seenEm = {};\n      let idx = 1;\n      for (let i = 0; i < lines.length; i++) {\n        const line = lines[i].trim();\n        const ems = extractEmailsFromText(line);\n        if (!ems.length) continue;\n        const em = ems[0].toLowerCase();\n        if (seenEm[em]) continue;\n        seenEm[em] = true;\n        const biz = line.replace(ems[0], '').replace(/https?:\\/\\/\\S+/gi, '').replace(/^[\\s\\-\u2013\u2014:|\u2022,]+|[\\s\\-\u2013\u2014:|\u2022,]+$/g, '').trim();\n        parsedLeads.push({\n          number: idx++,\n          business: biz.slice(0, 90) || em.split('@')[1] || em,\n          email: em,\n          website: extractWebsiteFromText(line),\n          note: line.slice(0, 180)\n        });\n      }\n      maxNum = parsedLeads.length;\n    }\n\n    result.docTotalLeads = Math.max(maxNum, parsedLeads.length);\n    result.newLeadsCount = Math.max(0, result.docTotalLeads - BASELINE_LEAD_COUNT);\n    result.newLeads = parsedLeads\n      .filter(function(l) { return l.number > BASELINE_LEAD_COUNT; })\n      .slice(-20)\n      .map(function(l) { return { number: l.number, summary: l.business + (l.email ? ' (' + l.email + ')' : '') }; });\n    result.leads = parsedLeads.slice(0, 400);\n\n    try {\n      const serialized = JSON.stringify(result);\n      if (serialized.length < 95000) cache.put('doc_leads_live_v2', serialized, 120);\n    } catch (e) {}\n  } catch (err) {\n    result.docError = String(err);\n  }\n  return result;\n}\n\nfunction getRecentLeadReplies(allDocEmails, myEmail) {\n  const replies = [];\n  const tz = Session.getScriptTimeZone();\n  const threads = GmailApp.search('in:inbox -from:me newer_than:14d', 0, 35);\n  const myLower = (myEmail || '').toLowerCase();\n\n  for (let i = 0; i < threads.length; i++) {\n    const thread = threads[i];\n    const messages = thread.getMessages();\n    const lastMsg = messages[messages.length - 1];\n    const fromRaw = (lastMsg.getFrom() || '').toLowerCase();\n    if (/mailer-daemon|postmaster|noreply|no-reply|notifications@|donotreply/i.test(fromRaw)) continue;\n    if (myLower && fromRaw.indexOf(myLower) !== -1) continue;\n\n    const emailMatch = fromRaw.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}/);\n    const senderEmail = emailMatch ? emailMatch[0] : '';\n    const subject = (lastMsg.getSubject() || '').trim();\n\n    const repliedToMe = messages.length > 1 && messages.some(function(m) {\n      return myLower && (m.getFrom() || '').toLowerCase().indexOf(myLower) !== -1;\n    });\n    const isOutreachReply = Boolean((senderEmail && allDocEmails[senderEmail]) || repliedToMe);\n    if (!isOutreachReply) continue;\n\n    const plainBody = (lastMsg.getPlainBody() || '').replace(/\\s+/g, ' ').trim();\n    const snippet = plainBody.slice(0, 220);\n    const lowerBody = snippet.toLowerCase();\n\n    if (/automated response|automatic reply|out of office|ticket has been created|received your request/i.test(lowerBody)) {\n      continue;\n    }\n\n    let category = 'Handled Reply';\n    if (/\\b(no|not interested|unsubscribe|stop emailing|remove me)\\b/i.test(lowerBody) && plainBody.length < 180) {\n      category = 'Opt-out';\n    } else if (/\\b(call|meeting|zoom|google meet|calendly|schedule|book|15[- ]?min|available|tuesday|wednesday|thursday|friday|monday|tomorrow|time works|now|today)\\b/i.test(lowerBody)) {\n      category = 'Meeting';\n    }\n\n    replies.push({\n      id: 'reply-' + lastMsg.getId(),\n      msgId: lastMsg.getId(),\n      email: senderEmail,\n      date: Utilities.formatDate(lastMsg.getDate(), tz, 'MMM d, h:mm a'),\n      category: category,\n      sender: lastMsg.getFrom(),\n      title: subject || ('Reply from ' + senderEmail),\n      body: snippet || '(Empty message body)',\n      unread: thread.isUnread(),\n      threadUrl: 'https://mail.google.com/mail/u/0/#inbox/' + thread.getId()\n    });\n  }\n  return replies;\n}\n\nfunction getBounceAlerts() {\n  const tz = Session.getScriptTimeZone();\n  const threads = GmailApp.search('(from:mailer-daemon OR subject:\"Delivery Status Notification\") newer_than:14d', 0, 20);\n  return threads.map(function(t) {\n    const msg = t.getMessages()[t.getMessages().length - 1];\n    const body = (msg.getPlainBody() || '').replace(/\\s+/g, ' ').trim();\n    const failedEmail = (body.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/) || ['Unknown'])[0];\n    return {\n      id: 'bounce-' + msg.getId(),\n      email: failedEmail.toLowerCase(),\n      date: Utilities.formatDate(msg.getDate(), tz, 'MMM d, h:mm a'),\n      category: 'Bounce',\n      sender: 'Mail Delivery',\n      title: 'Bounced: ' + failedEmail,\n      body: body.slice(0, 180),\n      unread: t.isUnread(),\n      threadUrl: 'https://mail.google.com/mail/u/0/#inbox/' + t.getId()\n    };\n  });\n}\n\nfunction getGeminiBriefs() {\n  const tz = Session.getScriptTimeZone();\n  const threads = GmailApp.search('(label:Gemini-Brief OR subject:\"[Gemini Brief]\") newer_than:14d', 0, 15);\n  return threads.map(function(t) {\n    const msg = t.getMessages()[t.getMessages().length - 1];\n    return {\n      id: 'gbrief-' + msg.getId(),\n      date: Utilities.formatDate(msg.getDate(), tz, 'MMM d, h:mm a'),\n      category: 'Gemini Brief',\n      sender: 'Gemini',\n      title: (msg.getSubject() || 'Brief').replace(/^\\[Gemini Brief\\]\\s*/i, ''),\n      body: (msg.getPlainBody() || '').replace(/\\s+/g, ' ').trim().slice(0, 220),\n      unread: t.isUnread(),\n      threadUrl: 'https://mail.google.com/mail/u/0/#inbox/' + t.getId()\n    };\n  });\n}\n\nfunction countFollowUpsDue() {\n  const threads = GmailApp.search('in:sent older_than:4d newer_than:14d', 0, 100);\n  let due = 0;\n  for (let i = 0; i < threads.length; i++) {\n    if (threads[i].getMessageCount() === 1) due++;\n  }\n  return due;\n}\n\nfunction getAlertBadgeLabel() {\n  if (TWILIO_SID && TWILIO_TOKEN && TWILIO_FROM && TWILIO_TO) {\n    const digits = TWILIO_TO.replace(/\\D/g, '');\n    return 'Call \u00b7 \u2026' + (digits.slice(-4) || 'SIM');\n  }\n  if (TELEGRAM_CALL_USER && TELEGRAM_CALL_USER.trim()) return 'TG Call Armed';\n  if (WHATSAPP_PHONE && CALLMEBOT_API_KEY) return 'WA Alert Armed';\n  if (NTFY_TOPIC) return 'Push Armed';\n  return '';\n}\n\n/* ---- Build Enriched Live Leads Preview List ---- */\nfunction buildEnrichedLeads(docLeads, drafts, sentThreads, replies, bounces) {\n  const draftByEmail = {};\n  for (let i = 0; i < drafts.length; i++) {\n    const ems = extractEmailsFromText(drafts[i].to);\n    if (ems.length) draftByEmail[ems[0].toLowerCase()] = drafts[i];\n  }\n\n  const replyByEmail = {};\n  for (let i = 0; i < replies.length; i++) {\n    if (replies[i].email) replyByEmail[replies[i].email.toLowerCase()] = replies[i];\n  }\n\n  const bounceByEmail = {};\n  for (let i = 0; i < bounces.length; i++) {\n    if (bounces[i].email) bounceByEmail[bounces[i].email.toLowerCase()] = bounces[i];\n  }\n\n  const sentByEmail = {};\n  const tz = Session.getScriptTimeZone();\n  const maxSentScan = Math.min(sentThreads.length, 150);\n  for (let i = 0; i < maxSentScan; i++) {\n    try {\n      const msg = sentThreads[i].getMessages()[0];\n      const ems = extractEmailsFromText(msg.getTo());\n      if (ems.length) {\n        const em = ems[0].toLowerCase();\n        if (!sentByEmail[em]) {\n          sentByEmail[em] = {\n            date: Utilities.formatDate(msg.getDate(), tz, 'MMM d'),\n            subject: (msg.getSubject() || '').trim(),\n            threadUrl: 'https://mail.google.com/mail/u/0/#sent/' + sentThreads[i].getId()\n          };\n        }\n      }\n    } catch (e) {}\n  }\n\n  const enriched = [];\n  const seenEmails = {};\n\n  for (let i = 0; i < docLeads.length; i++) {\n    const l = docLeads[i];\n    const em = (l.email || '').toLowerCase();\n    if (em) seenEmails[em] = true;\n\n    const rep = em ? replyByEmail[em] : null;\n    const bnc = em ? bounceByEmail[em] : null;\n    const drf = em ? draftByEmail[em] : null;\n    const snt = em ? sentByEmail[em] : null;\n\n    let status = 'New';\n    let previewSubject = '';\n    let previewBody = l.note || '';\n    let draftId = '';\n    let threadUrl = '';\n    let dateLabel = '';\n\n    if (rep) {\n      status = rep.category === 'Meeting' ? 'Meeting' : (rep.category === 'Opt-out' ? 'Opt-out' : 'Replied');\n      previewSubject = rep.title;\n      previewBody = rep.body;\n      threadUrl = rep.threadUrl;\n      dateLabel = rep.date;\n    } else if (bnc) {\n      status = 'Bounced';\n      previewSubject = bnc.title;\n      previewBody = bnc.body;\n      threadUrl = bnc.threadUrl;\n      dateLabel = bnc.date;\n    } else if (drf) {\n      status = 'Draft Ready';\n      previewSubject = drf.subject;\n      previewBody = drf.snippet || l.note || '';\n      draftId = drf.draftId;\n      dateLabel = drf.date;\n    } else if (snt) {\n      status = 'Sent';\n      previewSubject = snt.subject;\n      threadUrl = snt.threadUrl;\n      dateLabel = snt.date;\n    }\n\n    enriched.push({\n      number: l.number,\n      business: l.business,\n      email: em,\n      website: l.website || '',\n      note: l.note || '',\n      status: status,\n      draftId: draftId,\n      previewSubject: previewSubject,\n      previewBody: previewBody,\n      threadUrl: threadUrl,\n      date: dateLabel\n    });\n  }\n\n  // Also include any Gmail drafts that aren't in the Doc yet\n  let extraNum = enriched.length + 1;\n  for (let i = 0; i < drafts.length; i++) {\n    const d = drafts[i];\n    const ems = extractEmailsFromText(d.to);\n    const em = ems.length ? ems[0].toLowerCase() : '';\n    if (em && seenEmails[em]) continue;\n    if (em) seenEmails[em] = true;\n    enriched.push({\n      number: extraNum++,\n      business: d.business || d.subject || em || 'Gmail Draft',\n      email: em || d.to,\n      website: '',\n      note: '',\n      status: 'Draft Ready',\n      draftId: d.draftId,\n      previewSubject: d.subject,\n      previewBody: d.snippet || '',\n      threadUrl: '',\n      date: d.date\n    });\n  }\n\n  return enriched;\n}\n\n/* ---- Instant Phone Call / WhatsApp / Push Alert Dispatcher ---- */\nfunction dispatchUrgentAlert(title, message) {\n  const results = [];\n\n  if (TWILIO_SID && TWILIO_TOKEN && TWILIO_FROM && TWILIO_TO) {\n    try {\n      const spoken = 'Urgent outreach alert. ' + title + '. Please check your Gmail now.';\n      const twiml = '<Response><Say voice=\"Polly.Joanna\" language=\"en-US\">' + spoken.replace(/[<>&]/g, '') + '</Say></Response>';\n      const resp = UrlFetchApp.fetch('https://api.twilio.com/2010-04-01/Accounts/' + TWILIO_SID.trim() + '/Calls.json', {\n        method: 'post',\n        headers: { 'Authorization': 'Basic ' + Utilities.base64Encode(TWILIO_SID.trim() + ':' + TWILIO_TOKEN.trim()) },\n        payload: { To: TWILIO_TO.trim(), From: TWILIO_FROM.trim(), Twiml: twiml },\n        muteHttpExceptions: true\n      });\n      const codeHttp = resp.getResponseCode();\n      if (codeHttp >= 200 && codeHttp < 300) {\n        results.push('direct_phone_call:ringing');\n      } else {\n        let detail = 'http_' + codeHttp;\n        try {\n          const parsed = JSON.parse(resp.getContentText());\n          if (parsed && parsed.message) detail = parsed.message.slice(0, 90);\n        } catch (parseErr) {}\n        results.push('direct_phone_call:err (' + detail + ')');\n      }\n    } catch (e) { results.push('direct_phone_call:err'); }\n  }\n\n  if (TELEGRAM_CALL_USER && TELEGRAM_CALL_USER.trim()) {\n    try {\n      const userClean = TELEGRAM_CALL_USER.trim().replace(/\\s+/g, '');\n      const spokenText = (title + '. ' + message)\n        .replace(/[^\\w\\s.,!?@:'-]/g, ' ')\n        .replace(/\\s+/g, ' ')\n        .trim()\n        .slice(0, 235);\n      const url = 'https://api.callmebot.com/start.php?user=' + encodeURIComponent(userClean) +\n        '&text=' + encodeURIComponent(spokenText) +\n        '&lang=en-US-Standard-B&rpt=2&cc=yes';\n      const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });\n      const code = resp.getResponseCode();\n      results.push(code >= 200 && code < 300 ? 'telegram_call:ok' : 'telegram_call:http_' + code);\n    } catch (e) { results.push('telegram_call:err'); }\n  }\n\n  if (WHATSAPP_PHONE && CALLMEBOT_API_KEY) {\n    try {\n      const text = encodeURIComponent('\ud83d\udd14 ' + title + '\\n' + message);\n      const url = 'https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(WHATSAPP_PHONE) +\n        '&text=' + text + '&apikey=' + encodeURIComponent(CALLMEBOT_API_KEY);\n      UrlFetchApp.fetch(url, { muteHttpExceptions: true });\n      results.push('whatsapp:ok');\n    } catch (e) { results.push('whatsapp:err'); }\n  }\n\n  if (NTFY_TOPIC) {\n    try {\n      UrlFetchApp.fetch('https://ntfy.sh/' + encodeURIComponent(NTFY_TOPIC), {\n        method: 'post',\n        payload: message,\n        headers: { 'Title': title, 'Priority': 'urgent', 'Tags': 'telephone_receiver,rotating_light' },\n        muteHttpExceptions: true\n      });\n      results.push('ntfy:ok');\n    } catch (e) { results.push('ntfy:err'); }\n  }\n\n  return results;\n}\n\nfunction checkMeetingsAndAlert() {\n  const props = PropertiesService.getScriptProperties();\n  const alertedRaw = props.getProperty('ALERTED_MEETING_IDS') || '[]';\n  let alerted = [];\n  try { alerted = JSON.parse(alertedRaw); } catch (e) {}\n  const alertedSet = {};\n  alerted.forEach(function(id) { alertedSet[id] = true; });\n\n  const myEmail = Session.getActiveUser().getEmail() || '';\n  const docInfo = parseDocLeads(false);\n  const replies = getRecentLeadReplies(docInfo.allDocEmails, myEmail);\n  let changed = false;\n\n  for (let i = 0; i < replies.length; i++) {\n    const r = replies[i];\n    if (r.category === 'Meeting' && !alertedSet[r.msgId]) {\n      dispatchUrgentAlert('Client Meeting Request: ' + r.title, r.sender + ' \u2014 ' + r.body);\n      alerted.push(r.msgId);\n      alertedSet[r.msgId] = true;\n      changed = true;\n    }\n  }\n\n  if (changed) {\n    props.setProperty('ALERTED_MEETING_IDS', JSON.stringify(alerted.slice(-100)));\n  }\n}\n\nfunction doGet(e) {\n  try {\n    const token = (e && e.parameter && e.parameter.token) ? e.parameter.token : '';\n    if (!isAuthorized(token)) {\n      return jsonResponse({ error: 'Unauthorized: check API_SECRET in Code.gs and Connect settings.' });\n    }\n\n    const myEmail = Session.getActiveUser().getEmail() || '';\n    const force = Boolean(e && e.parameter && e.parameter.force === '1');\n    const drafts = getLeadDrafts();\n    const sentThreads = GmailApp.search('in:sent newer_than:30d', 0, 250);\n    const docInfo = parseDocLeads(force);\n    const replyBriefs = getRecentLeadReplies(docInfo.allDocEmails, myEmail);\n    const bounces = getBounceAlerts();\n    const geminiBriefs = getGeminiBriefs();\n    const followUpsDue = countFollowUpsDue();\n    const alertLabel = getAlertBadgeLabel();\n    const leads = buildEnrichedLeads(docInfo.leads || [], drafts, sentThreads, replyBriefs, bounces);\n\n    const briefs = [].concat(replyBriefs, geminiBriefs, bounces);\n    if (docInfo.newLeadsCount > 0) {\n      const previewList = docInfo.newLeads\n        .slice(-5)\n        .map(function(item) { return '#' + item.number + ' ' + item.summary; })\n        .join(' \u00b7 ');\n      briefs.unshift({\n        id: 'newleads-' + docInfo.docTotalLeads,\n        date: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'MMM d, h:mm a'),\n        category: 'New Leads',\n        sender: 'Google Doc',\n        title: docInfo.newLeadsCount + ' New Lead(s) Added',\n        body: previewList || ('Doc now has ' + docInfo.docTotalLeads + ' leads total.'),\n        unread: true\n      });\n    }\n\n    return jsonResponse({\n      ok: true,\n      accountEmail: myEmail,\n      totalDrafts: drafts.length,\n      totalSent: sentThreads.length,\n      docTotalLeads: docInfo.docTotalLeads,\n      newLeadsCount: docInfo.newLeadsCount,\n      bouncesCount: bounces.length,\n      followUpsDue: followUpsDue,\n      alertsConfigured: Boolean(alertLabel),\n      alertLabel: alertLabel,\n      drafts: drafts,\n      leads: leads,\n      briefs: briefs,\n      syncedAt: new Date().toISOString()\n    });\n  } catch (err) {\n    return jsonResponse({ error: String(err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    const payload = JSON.parse(raw);\n\n    if (!isAuthorized(payload.token)) {\n      return jsonResponse({ error: 'Unauthorized: check API_SECRET in Code.gs and Connect settings.' });\n    }\n\n    if (payload.action === 'testAlert') {\n      const channels = dispatchUrgentAlert(\n        'Test Meeting Alert from Outreach',\n        'Test successful. Whenever a client replies asking for a meeting, your phone will ring right away.'\n      );\n      return jsonResponse({\n        ok: true,\n        channels: channels,\n        message: channels.length\n          ? 'Alert dispatched via: ' + channels.join(', ')\n          : 'No alert channel configured yet in Code.gs (add Twilio or Telegram keys first).'\n      });\n    }\n\n    if (payload.action === 'createDrafts') {\n      const items = Array.isArray(payload.drafts) ? payload.drafts.slice(0, 25) : [];\n      const created = [];\n      for (let i = 0; i < items.length; i++) {\n        const it = items[i];\n        if (!it || !it.to || !it.subject || !it.body) continue;\n        try {\n          const d = GmailApp.createDraft(String(it.to).trim(), String(it.subject).trim(), String(it.body).trim());\n          created.push({ draftId: d.getId(), to: String(it.to).trim() });\n        } catch (ce) {}\n      }\n      return jsonResponse({ ok: true, createdCount: created.length, created: created });\n    }\n\n    if (payload.action !== 'sendBatch') {\n      return jsonResponse({ error: 'Unsupported action: ' + payload.action });\n    }\n\n    const targetIds = {};\n    const targetEmails = {};\n    (payload.draftIds || []).forEach(function(id) { if (id) targetIds[id] = true; });\n    (payload.emails || []).forEach(function(em) { if (em) targetEmails[String(em).toLowerCase().trim()] = true; });\n    const hasExplicitTargets = Object.keys(targetIds).length > 0 || Object.keys(targetEmails).length > 0;\n    const countLimit = (!hasExplicitTargets && payload.count) ? parseInt(payload.count, 10) : 0;\n\n    const cutoffMs = getDraftCutoffMs();\n    const allDrafts = GmailApp.getDrafts();\n    const sentEmails = [];\n    const failedEmails = [];\n    let remainingLeadDrafts = 0;\n\n    for (let i = 0; i < allDrafts.length; i++) {\n      const draft = allDrafts[i];\n      const msg = draft.getMessage();\n      const msgDate = msg.getDate();\n      const to = (msg.getTo() || '').trim();\n      if (!to || !msgDate || msgDate.getTime() < cutoffMs) continue;\n\n      const draftId = draft.getId();\n      const matched = hasExplicitTargets\n        ? Boolean(targetIds[draftId] || targetEmails[to.toLowerCase()])\n        : (sentEmails.length < countLimit);\n\n      if (matched) {\n        try {\n          draft.send();\n          sentEmails.push(to);\n        } catch (sendErr) {\n          failedEmails.push({ email: to, error: String(sendErr) });\n          remainingLeadDrafts++;\n        }\n      } else {\n        remainingLeadDrafts++;\n      }\n    }\n\n    return jsonResponse({\n      ok: true,\n      sentCount: sentEmails.length,\n      sentEmails: sentEmails,\n      failedEmails: failedEmails,\n      remainingDrafts: remainingLeadDrafts\n    });\n  } catch (err) {\n    return jsonResponse({ error: String(err) });\n  }\n}\n";
-
-    function extractDocId(input) {
-      const s = (input || '').trim();
-      const m = s.match(/\/document\/d\/([a-zA-Z0-9_-]+)/);
-      return m ? m[1] : s;
-    }
-
-    function buildPersonalCodeGs() {
-      const secret = (document.getElementById('gen-secret').value.trim() || state.bridgeToken || ('outreach_' + Math.random().toString(36).slice(2, 10)));
-      const docId = extractDocId(document.getElementById('gen-doc').value || state.docUrl || '');
-      const twTo = document.getElementById('gen-tw-to').value.trim();
-      const twFrom = document.getElementById('gen-tw-from').value.trim();
-      const twSid = document.getElementById('gen-tw-sid').value.trim();
-      const twTok = document.getElementById('gen-tw-tok').value.trim();
-      const tgUser = document.getElementById('gen-tg').value.trim();
-      document.getElementById('gen-secret').value = secret;
-      document.getElementById('inp-token').value = secret;
-      const escJs = (v) => v.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-      return PUBLIC_CODE_GS_TEMPLATE
-        .replace("const API_SECRET = 'CHANGE_THIS_TO_YOUR_SECRET_TOKEN';", "const API_SECRET = '" + escJs(secret) + "';")
-        .replace("const DOC_ID = '';", "const DOC_ID = '" + escJs(docId) + "';")
-        .replace("const TWILIO_SID = '';", "const TWILIO_SID = '" + escJs(twSid) + "';")
-        .replace("const TWILIO_TOKEN = '';", "const TWILIO_TOKEN = '" + escJs(twTok) + "';")
-        .replace("const TWILIO_FROM = '';", "const TWILIO_FROM = '" + escJs(twFrom) + "';")
-        .replace("const TWILIO_TO = '';", "const TWILIO_TO = '" + escJs(twTo) + "';")
-        .replace("const TELEGRAM_CALL_USER = '';", "const TELEGRAM_CALL_USER = '" + escJs(tgUser) + "';");
-    }
-
-    document.getElementById('btn-gen-rand').addEventListener('click', () => {
-      const rand = 'outreach_' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
-      document.getElementById('gen-secret').value = rand;
-      document.getElementById('inp-token').value = rand;
-      toast('Random API secret generated');
-    });
-
-    document.getElementById('btn-copy-codegs').addEventListener('click', async () => {
-      const generated = buildPersonalCodeGs();
-      try {
-        await navigator.clipboard.writeText(generated);
-        toast('Personalized Code.gs copied! Paste it into script.google.com');
-      } catch {
-        toast('Copy blocked — click Download Code.gs instead');
-      }
-    });
-
-    document.getElementById('btn-download-codegs').addEventListener('click', () => {
-      const generated = buildPersonalCodeGs();
-      const blob = new Blob([generated], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Code.gs';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      toast('Code.gs downloaded');
-    });
-
-    document.getElementById('inp-avatar').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = 160; canvas.height = 160;
-          const ctx = canvas.getContext('2d');
-          const side = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
-          state.customAvatar = canvas.toDataURL('image/webp', 0.86);
-          saveState();
-          renderHeaderStatus();
-          toast('Custom avatar updated');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById('btn-reset-avatar').addEventListener('click', () => {
-      state.customAvatar = '';
-      saveState();
-      location.reload();
-    });
-
     document.getElementById('btn-save-booking').addEventListener('click', () => {
-      state.userName = document.getElementById('inp-name').value.trim();
-      state.portfolioUrl = document.getElementById('inp-portfolio').value.trim();
       state.bookingLink = document.getElementById('inp-booking').value.trim();
-      state.docUrl = document.getElementById('inp-doc-url').value.trim();
       saveState();
-      renderHeaderStatus();
-      toast('Profile & links saved');
+      toast('Booking link saved');
     });
     document.getElementById('btn-test-alert').addEventListener('click', async () => {
       const el = document.getElementById('alert-msg');
@@ -2372,181 +1686,27 @@
     });
 
     document.getElementById('btn-copy-portfolio').addEventListener('click', async () => {
-      if (!state.portfolioUrl) { switchNav('connect'); toast('Add your Portfolio URL in Connect first'); return; }
       try {
-        await navigator.clipboard.writeText(state.portfolioUrl);
+        await navigator.clipboard.writeText('https://nahidulislamrahan.vercel.app');
         toast('Portfolio link copied!');
-      } catch { toast(state.portfolioUrl); }
+      } catch { toast('https://nahidulislamrahan.vercel.app'); }
     });
 
     document.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-act]');
       if (!btn) return;
       const act = btn.getAttribute('data-act');
-      const sigName = state.userName || 'Best regards';
-      const portLine = state.portfolioUrl ? `\nPortfolio: ${state.portfolioUrl}` : '';
       if (act === 'copy-booking') {
-        if (!state.bookingLink) { switchNav('connect'); toast('Add your Booking Link in Connect first'); return; }
-        try { await navigator.clipboard.writeText(state.bookingLink); } catch {}
-        toast('Booking link copied!');
+        const text = state.bookingLink
+          ? state.bookingLink
+          : 'Would love to hop on a quick 15-min call — feel free to share a time that works for you, or check my portfolio here: https://nahidulislamrahan.vercel.app';
+        try { await navigator.clipboard.writeText(text); } catch {}
+        toast(state.bookingLink ? 'Booking link copied!' : 'Reply copied (add booking link in Connect)');
       } else if (act === 'copy-reply') {
         const bookPart = state.bookingLink ? `You can grab a quick 15-min slot here: ${state.bookingLink}` : 'What time works best for a quick 15-min call?';
-        const reply = `Sounds great — happy to connect! ${bookPart}${portLine}\n\nBest,\n${sigName}`;
+        const reply = `Sounds great — happy to connect! ${bookPart}\n\nPortfolio: https://nahidulislamrahan.vercel.app\nBest,\nNahidul`;
         try { await navigator.clipboard.writeText(reply); } catch {}
         toast('Quick meeting reply copied!');
-      }
-    });
-
-    let generatedAiDrafts = [];
-
-    function openAuthModal() {
-      const overlay = document.getElementById('auth-overlay');
-      const accts = getSavedAccounts();
-      const wrap = document.getElementById('saved-accts-wrap');
-      const listEl = document.getElementById('saved-accts-list');
-      if (accts.length) {
-        wrap.style.display = 'flex';
-        listEl.innerHTML = accts.map(em => `
-          <button class="saved-acct-btn" data-login-email="${esc(em)}">
-            <span class="mono" style="overflow:hidden; text-overflow:ellipsis;">${esc(em)}</span>
-            <span style="font-size:11px; color:var(--blue); font-weight:600;">Continue →</span>
-          </button>
-        `).join('');
-      } else {
-        wrap.style.display = 'none';
-      }
-      overlay.classList.add('open');
-    }
-
-    function loginAs(email) {
-      const clean = (email || '').trim().toLowerCase();
-      if (!clean) return;
-      try { localStorage.setItem(ACTIVE_ACCT_KEY, clean); } catch {}
-      registerAccount(clean);
-      state = loadState(clean);
-      if (clean !== 'demo' && !state.accountEmail) state.accountEmail = clean;
-      saveState();
-      document.getElementById('auth-overlay').classList.remove('open');
-      renderAll();
-      if (isConnected()) {
-        syncLive(true);
-      } else if (clean !== 'demo') {
-        switchNav('ai');
-        toast('Signed in as ' + clean + ' · Set up AI or Connect Gmail');
-      } else {
-        toast('Demo Workspace active');
-      }
-    }
-
-    document.getElementById('btn-auth-gmail').addEventListener('click', () => {
-      const em = document.getElementById('auth-email-inp').value.trim().toLowerCase();
-      if (!em || !em.includes('@')) { toast('Enter a valid Gmail address'); return; }
-      loginAs(em);
-    });
-    document.getElementById('auth-email-inp').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('btn-auth-gmail').click();
-    });
-    document.getElementById('btn-auth-demo').addEventListener('click', () => loginAs('demo'));
-    document.getElementById('saved-accts-list').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-login-email]');
-      if (btn) loginAs(btn.getAttribute('data-login-email'));
-    });
-
-    function signOut() {
-      try { localStorage.removeItem(ACTIVE_ACCT_KEY); } catch {}
-      openAuthModal();
-      toast('Signed out — choose or add a Gmail account');
-    }
-    document.getElementById('btn-sign-out').addEventListener('click', signOut);
-    document.getElementById('btn-mob-auth').addEventListener('click', signOut);
-
-    // Save AI onboarding preferences & build 1-Click Master Gemini Prompt
-    function saveAiPrefs() {
-      state.aiService = document.getElementById('ai-service').value.trim();
-      state.aiNiche = document.getElementById('ai-niche').value.trim();
-      state.aiDaily = parseInt(document.getElementById('ai-daily').value, 10) || 20;
-      state.aiHook = document.getElementById('ai-hook').value.trim();
-      state.aiKey = document.getElementById('ai-key').value.trim();
-      saveState();
-    }
-
-    document.getElementById('btn-copy-gemini-prompt').addEventListener('click', async () => {
-      saveAiPrefs();
-      const email = state.accountEmail || 'my Gmail account';
-      const name = state.userName || 'me';
-      const service = state.aiService || 'my freelance/agency service';
-      const niche = state.aiNiche || 'US small businesses';
-      const daily = state.aiDaily || 20;
-      const hook = state.aiHook || 'a quick free audit/sample';
-      const portfolio = state.portfolioUrl || '[add your portfolio link]';
-      const booking = state.bookingLink || '[add your booking link]';
-      const masterPrompt = [
-        `Set up my full cold-email outreach autopilot on Gmail (${email}) and Google Docs:`,
-        `1. Persona: ${name} — Service: ${service} | Portfolio: ${portfolio} | Booking: ${booking}`,
-        `2. Target Leads: Research & collect 50 real, verified ${niche} leads (business name, website, email, short personalization note) into a new Google Doc.`,
-        `3. Draft Emails: Write short, human, non-spammy cold email drafts in my Gmail offering ${hook} and ending with a soft 15-min call CTA.`,
-        `4. Scheduled Automations: Create 4 recurring schedules:`,
-        `   - Daily: Draft any newly added leads in my Leads Doc.`,
-        `   - Mon-Fri (target morning window): Send ${daily} drafts/day.`,
-        `   - Every 4 hours: Handle routine replies & opt-outs autonomously; ONLY escalate/ping me when a client is ready to book a meeting.`,
-        `   - Mon-Fri: Follow up with non-responders after 4 days (skip replies/bounces/opt-outs).`
-      ].join('\n');
-      try {
-        await navigator.clipboard.writeText(masterPrompt);
-        toast('Full Gemini Autopilot Prompt copied! Paste it in Gemini');
-      } catch { toast('Could not copy automatically'); }
-    });
-
-    document.getElementById('btn-ai-draft').addEventListener('click', async () => {
-      saveAiPrefs();
-      const apiKey = state.aiKey;
-      const rawLeads = document.getElementById('ai-leads-input').value.trim();
-      const statusEl = document.getElementById('ai-status');
-      const prevEl = document.getElementById('ai-preview');
-      if (!apiKey) { toast('Paste your free Gemini API key first'); return; }
-      if (!rawLeads) { toast('Paste at least 1 lead first'); return; }
-      statusEl.textContent = 'Generating personalized drafts with Gemini...';
-      try {
-        const prompt = `You are a concise cold email writer. Return ONLY valid JSON array of objects with keys "to", "subject", "body" (no markdown fences). Sender: ${state.userName || 'Founder'}, Service: ${state.aiService || 'Digital Services'}, Offer/Hook: ${state.aiHook || 'quick free sample'}, Portfolio: ${state.portfolioUrl || ''}. Keep each email under 70 words, warm, personalized, ending with a soft 15-min call CTA. Leads:\n${rawLeads}`;
-        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
-        });
-        const data = await resp.json();
-        if (data.error) throw new Error(data.error.message || 'Gemini API error');
-        const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        generatedAiDrafts = JSON.parse(txt.replace(/^```json|```$/g, '').trim());
-        if (!Array.isArray(generatedAiDrafts) || !generatedAiDrafts.length) throw new Error('No drafts returned');
-        statusEl.textContent = `Generated ${generatedAiDrafts.length} personalized draft(s). Click "Push Drafts to My Gmail" to save them.`;
-        prevEl.style.display = 'block';
-        prevEl.textContent = generatedAiDrafts.map((d, i) => `#${i+1} To: ${d.to}\nSubject: ${d.subject}\n${d.body}`).join('\n\n---\n\n');
-        toast(`Generated ${generatedAiDrafts.length} drafts!`);
-      } catch (err) {
-        statusEl.textContent = 'Error: ' + err.message;
-        toast('Gemini error: ' + err.message);
-      }
-    });
-
-    document.getElementById('btn-push-drafts').addEventListener('click', async () => {
-      const statusEl = document.getElementById('ai-status');
-      if (!generatedAiDrafts.length) { toast('Generate drafts first'); return; }
-      if (!isConnected()) { switchNav('connect'); toast('Connect your Gmail Apps Script bridge first'); return; }
-      statusEl.textContent = 'Saving drafts to your Gmail...';
-      try {
-        const resp = await fetch(state.bridgeUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'createDrafts', token: state.bridgeToken, drafts: generatedAiDrafts })
-        });
-        const res = await resp.json();
-        if (res.error) throw new Error(res.error);
-        statusEl.textContent = `Saved ${res.createdCount || 0} draft(s) directly into your Gmail Drafts!`;
-        toast(`Saved ${res.createdCount || 0} drafts to Gmail!`);
-        syncLive(true);
-      } catch (err) {
-        statusEl.textContent = 'Save error: ' + err.message;
-        toast('Failed: ' + err.message);
       }
     });
 
