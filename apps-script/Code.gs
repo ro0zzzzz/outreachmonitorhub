@@ -1,27 +1,15 @@
 /**
- * Outreach — Fast Real-Time Gmail, Doc, Bounce, Brief & Instant Phone Call Alert Bridge
+ * Outreach — Fast, Quota-Safe Real-Time Gmail, Doc, Bounce, Brief & Instant Phone Call Alert Bridge
  *
  * SETUP (2 Minutes):
- * 1. Open https://script.google.com under rahanul052@gmail.com -> New project -> paste this file.
- * 2. Set API_SECRET below to your private passphrase.
- * 3. INSTANT PHONE CALL ALERT WHEN A CLIENT WANTS A MEETING (Pick #1 — Free & Easiest):
- *    - #1 FREE Real Ringing Phone Call (Telegram Voice Call via CallMeBot — RECOMMENDED):
- *        a) Open Telegram on your phone -> search "@CallMeBot_txtbot" -> tap Start (send /start).
- *        b) Make sure Telegram Settings -> Privacy & Security -> Calls is set to "Everybody".
- *        c) Paste your Telegram @username (e.g. '@nahidulrahan') OR phone ('+8801XXXXXXXXX')
- *           into TELEGRAM_CALL_USER below. Your phone will actually ring & read the alert out loud!
- *    - #2 FREE WhatsApp Text Alert (CallMeBot — optional backup):
- *        Save +34 644 71 98 38 in contacts, send "I allow callmebot to send me messages" on WhatsApp,
- *        then paste your BD phone (e.g. "8801XXXXXXXXX") & API key below.
- *    - #3 FREE Urgent Push Alarm (ntfy.sh — optional backup):
- *        Install free "ntfy" app on your phone, subscribe to a private topic name, paste below.
- *    - #4 REAL GSM / SIM Cellular Call (Twilio — optional paid, works even without internet):
- *        Paste Twilio Account SID, Auth Token, From Number, and your BD Phone (+8801...).
- * 4. Click Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).
- * 5. FOR 24/7 INSTANT CALLS EVEN WHEN LAPTOP IS OFF:
+ * 1. Open https://script.google.com under rahanul052@gmail.com -> paste this file into Code.gs.
+ * 2. Set API_SECRET below to your private passphrase (same token as Connect tab).
+ * 3. Click Deploy -> Manage deployments -> Edit (pencil icon) -> Version: New version -> Deploy.
+ *    (Or New deployment -> Web app -> Execute as: Me, Who has access: Anyone).
+ * 4. OPTIONAL 24/7 INSTANT CALLS EVEN WHEN LAPTOP IS OFF:
  *    In Apps Script left menu -> Triggers (clock icon) -> Add Trigger:
  *    - Function: checkMeetingsAndAlert
- *    - Event source: Time-driven -> Minutes timer -> Every 5 minutes -> Save.
+ *    - Event source: Time-driven -> Minutes timer -> Every 15 minutes -> Save.
  */
 
 const API_SECRET = 'CHANGE_THIS_TO_YOUR_SECRET_TOKEN';
@@ -29,8 +17,13 @@ const DOC_ID = '1LYxdLrOM8QylD29Z-Is7TTRINHBtzd2daz0OqTVd0G8';
 const BASELINE_LEAD_COUNT = 200;
 const DRAFT_CUTOFF_MS = new Date('2026-12-18T00:00:00Z').getTime();
 
+// Cache durations (seconds) — protects your 20,000/day GmailApp free quota
+const SYNC_CACHE_KEY = 'sync_payload_v3';
+const SYNC_CACHE_TTL_SEC = 300;   // 5 minutes for full sync response
+const DOC_CACHE_KEY = 'doc_leads_v3';
+const DOC_CACHE_TTL_SEC = 600;    // 10 minutes for Google Doc lead parsing
+
 // --- #1 DIRECT SIM / MOBILE PHONE CALL via Twilio (Calls +8801871554448 directly, no internet/app needed) ---
-// Sign up free at https://www.twilio.com/try-twilio -> copy Account SID, Auth Token, and Trial/From Number below:
 const TWILIO_SID = '';            // e.g. 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
 const TWILIO_TOKEN = '';          // Your Twilio Auth Token
 const TWILIO_FROM = '';           // Your Twilio From Number (e.g. '+1XXXXXXXXXX')
@@ -60,6 +53,7 @@ function extractBusinessFromSubject(subject, fallbackEmail) {
     .replace(/^Re:\s*/i, '')
     .replace(/^Reels for\s+/i, '')
     .replace(/^A video idea for\s+/i, '')
+    .replace(/^A reel idea for\s+/i, '')
     .replace(/\s+on video$/i, '')
     .trim() || fallbackEmail || 'Lead';
 }
@@ -71,13 +65,16 @@ function getLeadDrafts() {
   for (let i = 0; i < allDrafts.length; i++) {
     const draft = allDrafts[i];
     const msg = draft.getMessage();
-    const to = (msg.getTo() || '').trim();
     const msgDate = msg.getDate();
-    if (!to || !msgDate || msgDate.getTime() < DRAFT_CUTOFF_MS) continue;
+    if (!msgDate || msgDate.getTime() < DRAFT_CUTOFF_MS) continue;
+
+    const to = (msg.getTo() || '').trim();
+    if (!to) continue;
 
     const subject = (msg.getSubject() || '').trim();
-    const snippet = leadDrafts.length < 40
-      ? (msg.getPlainBody() || '').trim().slice(0, 260)
+    // Only fetch plain body snippets for the top 20 drafts to minimize GmailApp RPCs & keep cache small
+    const snippet = leadDrafts.length < 20
+      ? (msg.getPlainBody() || '').replace(/\s+/g, ' ').trim().slice(0, 140)
       : '';
 
     leadDrafts.push({
@@ -95,7 +92,7 @@ function getLeadDrafts() {
 function parseDocLeads(forceRefresh) {
   const cache = CacheService.getScriptCache();
   if (!forceRefresh) {
-    const cached = cache.get('doc_leads_v2');
+    const cached = cache.get(DOC_CACHE_KEY);
     if (cached) {
       try { return JSON.parse(cached); } catch (e) {}
     }
@@ -126,16 +123,18 @@ function parseDocLeads(forceRefresh) {
     result.docTotalLeads = maxNum;
     result.newLeadsCount = Math.max(0, maxNum - BASELINE_LEAD_COUNT);
     result.newLeads = newLeadEntries.slice(-20);
-    try { cache.put('doc_leads_v2', JSON.stringify(result), 120); } catch (e) {}
+    try { cache.put(DOC_CACHE_KEY, JSON.stringify(result), DOC_CACHE_TTL_SEC); } catch (e) {}
   } catch (err) {
     result.docError = String(err);
   }
   return result;
 }
 
-function getRecentLeadReplies(allDocEmails) {
+function getRecentLeadReplies(allDocEmails, maxThreads, lookbackDays) {
   const replies = [];
-  const threads = GmailApp.search('in:inbox -from:me newer_than:14d', 0, 35);
+  const limit = maxThreads || 20;
+  const days = lookbackDays || 14;
+  const threads = GmailApp.search('in:inbox -from:me newer_than:' + days + 'd', 0, limit);
 
   for (let i = 0; i < threads.length; i++) {
     const thread = threads[i];
@@ -150,7 +149,7 @@ function getRecentLeadReplies(allDocEmails) {
 
     const isOutreachReply = Boolean(
       (senderEmail && allDocEmails[senderEmail]) ||
-      /reels for|on video|video idea for/i.test(subject)
+      /reels for|on video|video idea for|reel idea for/i.test(subject)
     );
     if (!isOutreachReply) continue;
 
@@ -181,9 +180,10 @@ function getRecentLeadReplies(allDocEmails) {
 }
 
 function getBounceAlerts() {
-  const threads = GmailApp.search('(from:mailer-daemon OR subject:"Delivery Status Notification") newer_than:14d', 0, 20);
+  const threads = GmailApp.search('(from:mailer-daemon OR subject:"Delivery Status Notification") newer_than:14d', 0, 15);
   return threads.map(function(t) {
-    const msg = t.getMessages()[t.getMessages().length - 1];
+    const msgs = t.getMessages();
+    const msg = msgs[msgs.length - 1];
     const body = (msg.getPlainBody() || '').replace(/\s+/g, ' ').trim();
     const failedEmail = (body.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/) || ['Unknown'])[0];
     return {
@@ -200,9 +200,10 @@ function getBounceAlerts() {
 }
 
 function getGeminiBriefs() {
-  const threads = GmailApp.search('(label:Gemini-Brief OR subject:"[Gemini Brief]") newer_than:14d', 0, 15);
+  const threads = GmailApp.search('(label:Gemini-Brief OR subject:"[Gemini Brief]") newer_than:14d', 0, 10);
   return threads.map(function(t) {
-    const msg = t.getMessages()[t.getMessages().length - 1];
+    const msgs = t.getMessages();
+    const msg = msgs[msgs.length - 1];
     return {
       id: 'gbrief-' + msg.getId(),
       date: Utilities.formatDate(msg.getDate(), 'Asia/Dhaka', 'MMM d, h:mm a') + ' BDT',
@@ -217,7 +218,11 @@ function getGeminiBriefs() {
 }
 
 function countFollowUpsDue() {
-  const threads = GmailApp.search('in:sent ("Reels for" OR "on video" OR "video idea for") older_than:4d newer_than:14d', 0, 100);
+  const threads = GmailApp.search(
+    'in:sent ("Reels for" OR "on video" OR "video idea for" OR "reel idea for") older_than:4d newer_than:14d',
+    0,
+    80
+  );
   let due = 0;
   for (let i = 0; i < threads.length; i++) {
     if (threads[i].getMessageCount() === 1) due++;
@@ -229,7 +234,6 @@ function countFollowUpsDue() {
 function dispatchUrgentAlert(title, message) {
   const results = [];
 
-  // 1. FREE Real Ringing Phone Call via CallMeBot Telegram Voice Call
   if (TELEGRAM_CALL_USER && TELEGRAM_CALL_USER.trim()) {
     try {
       const userClean = TELEGRAM_CALL_USER.trim().replace(/\s+/g, '');
@@ -247,7 +251,6 @@ function dispatchUrgentAlert(title, message) {
     } catch (e) { results.push('telegram_call:err'); }
   }
 
-  // 2. WhatsApp Message Alert via CallMeBot (Free Backup)
   if (WHATSAPP_PHONE && CALLMEBOT_API_KEY) {
     try {
       const text = encodeURIComponent('🔔 ' + title + '\n' + message);
@@ -258,7 +261,6 @@ function dispatchUrgentAlert(title, message) {
     } catch (e) { results.push('whatsapp:err'); }
   }
 
-  // 3. Max-Priority Mobile Push Alarm via ntfy.sh (Free Backup)
   if (NTFY_TOPIC) {
     try {
       UrlFetchApp.fetch('https://ntfy.sh/' + encodeURIComponent(NTFY_TOPIC), {
@@ -271,7 +273,6 @@ function dispatchUrgentAlert(title, message) {
     } catch (e) { results.push('ntfy:err'); }
   }
 
-  // 4. DIRECT GSM / SIM Phone Call via Twilio (Calls +8801871554448 directly)
   if (TWILIO_SID && TWILIO_TOKEN && TWILIO_FROM && TWILIO_TO) {
     try {
       const spoken = 'Urgent outreach alert. ' + title + '. Please check your Gmail now.';
@@ -300,8 +301,7 @@ function dispatchUrgentAlert(title, message) {
 }
 
 /**
- * Set a 5-minute Time-driven Trigger on this function in Apps Script!
- * Runs 24/7 even when your laptop is off and calls your phone immediately on new Meeting replies.
+ * Set a 15-minute Time-driven Trigger on this function in Apps Script (keeps daily Gmail quota tiny).
  */
 function checkMeetingsAndAlert() {
   const props = PropertiesService.getScriptProperties();
@@ -312,7 +312,7 @@ function checkMeetingsAndAlert() {
   alerted.forEach(function(id) { alertedSet[id] = true; });
 
   const docInfo = parseDocLeads(false);
-  const replies = getRecentLeadReplies(docInfo.allDocEmails);
+  const replies = getRecentLeadReplies(docInfo.allDocEmails, 15, 3);
   let changed = false;
 
   for (let i = 0; i < replies.length; i++) {
@@ -338,10 +338,22 @@ function doGet(e) {
     }
 
     const force = Boolean(e && e.parameter && e.parameter.force === '1');
+    const cache = CacheService.getScriptCache();
+
+    // Serve cached sync payload for 5 minutes unless force=1 (saves ~95% of GmailApp quota)
+    if (!force) {
+      const cachedSync = cache.get(SYNC_CACHE_KEY);
+      if (cachedSync) {
+        return ContentService
+          .createTextOutput(cachedSync)
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+
     const drafts = getLeadDrafts();
     const sentThreads = GmailApp.search('in:sent', 0, 250);
     const docInfo = parseDocLeads(force);
-    const replyBriefs = getRecentLeadReplies(docInfo.allDocEmails);
+    const replyBriefs = getRecentLeadReplies(docInfo.allDocEmails, 20, 14);
     const bounces = getBounceAlerts();
     const geminiBriefs = getGeminiBriefs();
     const followUpsDue = countFollowUpsDue();
@@ -363,7 +375,7 @@ function doGet(e) {
       });
     }
 
-    return jsonResponse({
+    const payloadObj = {
       ok: true,
       totalDrafts: drafts.length,
       totalSent: sentThreads.length,
@@ -380,7 +392,17 @@ function doGet(e) {
       drafts: drafts,
       briefs: briefs,
       syncedAt: new Date().toISOString()
-    });
+    };
+
+    const payloadJson = JSON.stringify(payloadObj);
+    // CacheService max value size is 100 KB; cache safely when under 95 KB
+    if (payloadJson.length < 95000) {
+      try { cache.put(SYNC_CACHE_KEY, payloadJson, SYNC_CACHE_TTL_SEC); } catch (cacheErr) {}
+    }
+
+    return ContentService
+      .createTextOutput(payloadJson)
+      .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return jsonResponse({ error: String(err) });
   }
@@ -449,6 +471,9 @@ function doPost(e) {
         remainingLeadDrafts++;
       }
     }
+
+    // Clear cached sync payload so next refresh shows updated counts immediately
+    try { CacheService.getScriptCache().remove(SYNC_CACHE_KEY); } catch (e) {}
 
     return jsonResponse({
       ok: true,

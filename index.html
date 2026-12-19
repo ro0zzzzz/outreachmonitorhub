@@ -381,23 +381,20 @@
 
     .hero-queue-list {
       margin: 12px 0;
-      min-height: 190px;
-      max-height: 245px;
+      max-height: 170px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       padding-right: 4px;
     }
     .hero-queue-list::-webkit-scrollbar { width: 4px; }
     .hero-queue-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
 
     .q-item {
-      flex: 0 0 auto;
-      flex-shrink: 0;
       border-radius: 14px;
-      background: rgba(14, 18, 24, 0.44);
-      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(14, 18, 24, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.10);
       overflow: hidden;
       transition: background 0.14s ease, border-color 0.14s ease;
     }
@@ -563,8 +560,6 @@
     .circle-btn:hover { background: rgba(255, 255, 255, 0.22); }
     .msg-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
     .msg-item {
-      flex: 0 0 auto;
-      flex-shrink: 0;
       display: grid;
       grid-template-columns: 38px minmax(0, 1fr) auto;
       align-items: center;
@@ -685,7 +680,7 @@
     .modal-bg.open { display: flex; }
     .modal-box { width: 100%; max-width: 460px; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
     .modal-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .modal-row { flex: 0 0 auto; flex-shrink: 0; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .modal-row { padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
 
     .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .mini-act {
@@ -837,7 +832,7 @@
                     <div class="card-sub">rahanul052@gmail.com</div>
                   </div>
                 </div>
-                <button id="sw-autosync" class="ios-switch on" aria-label="Toggle 60 second auto sync" title="60s Auto-Sync"></button>
+                <button id="sw-autosync" class="ios-switch on" aria-label="Toggle 10 minute auto sync" title="10m Auto-Sync"></button>
               </div>
 
               <div class="dial-wrap" id="dial-wrap">
@@ -1378,10 +1373,7 @@
                 <div class="q-chk-wrap" data-chk-box="${esc(d.draftId)}">
                   <input type="checkbox" ${checked ? 'checked' : ''} style="accent-color:#0a84ff; width:16px; height:16px;" aria-label="Select ${esc(d.to)}" />
                 </div>
-                <div style="min-width:0;">
-                  <div class="q-subj">${esc(d.subject || d.business)}</div>
-                  ${d.snippet ? `<div style="font-size:10.5px; color:var(--text-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">${esc(d.snippet)}</div>` : ''}
-                </div>
+                <div class="q-subj">${esc(d.subject || d.business)}</div>
                 <div class="q-email mono">${esc(d.to)}</div>
                 <div class="q-date tabular">${esc(d.date || '')}</div>
               </div>
@@ -1500,13 +1492,17 @@
       renderMessagesPanels();
     }
 
-    async function syncLive(silent = false) {
+    let isSyncing = false;
+    async function syncLive(silent = false, force = false) {
+      if (isSyncing) return;
       const msgEl = document.getElementById('bridge-msg');
       if (!isConnected()) { if (!silent) { switchNav('connect'); toast('Connect Apps Script URL & Token first'); } return; }
+      isSyncing = true;
       if (!silent) msgEl.textContent = 'Syncing live from Gmail & Google Doc...';
       try {
         const sep = state.bridgeUrl.includes('?') ? '&' : '?';
-        const resp = await fetch(`${state.bridgeUrl}${sep}action=sync&token=${encodeURIComponent(state.bridgeToken)}`);
+        const forceParam = force ? '&force=1' : '';
+        const resp = await fetch(`${state.bridgeUrl}${sep}action=sync&token=${encodeURIComponent(state.bridgeToken)}${forceParam}`);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
         if (data.error) throw new Error(data.error);
@@ -1534,6 +1530,8 @@
       } catch (err) {
         msgEl.textContent = 'Sync error: ' + err.message;
         if (!silent) toast('Sync failed: ' + err.message);
+      } finally {
+        isSyncing = false;
       }
     }
 
@@ -1583,7 +1581,7 @@
         saveState();
         document.getElementById('send-modal').classList.remove('open');
         toast(`Sent ${n} email${n === 1 ? '' : 's'} live`);
-        await syncLive(true);
+        await syncLive(true, true);
       } catch (err) {
         toast('Send failed: ' + err.message);
       } finally {
@@ -1593,7 +1591,11 @@
 
     function setupPolling() {
       if (pollId) clearInterval(pollId);
-      if (state.autoSync && isConnected()) pollId = setInterval(() => syncLive(true), 60000);
+      if (state.autoSync && isConnected()) {
+        pollId = setInterval(() => {
+          if (document.visibilityState === 'visible') syncLive(true, false);
+        }, 600000);
+      }
     }
 
     // Bindings
@@ -1623,11 +1625,11 @@
     document.getElementById('btn-confirm-send').addEventListener('click', executeSend);
 
     ['btn-sync-now', 'btn-sync-side', 'btn-msg-sync', 'btn-mob-sync'].forEach(id => {
-      document.getElementById(id).addEventListener('click', () => syncLive(false));
+      document.getElementById(id).addEventListener('click', () => syncLive(false, true));
     });
     document.getElementById('sw-autosync').addEventListener('click', () => {
       state.autoSync = !state.autoSync; saveState(); renderHeaderStatus(); setupPolling();
-      toast(state.autoSync ? '60s auto-sync enabled' : 'Auto-sync paused');
+      toast(state.autoSync ? '10m auto-sync enabled' : 'Auto-sync paused');
     });
     ['sw-meetings', 'sw-meetings-mob'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => { meetingsOnly = !meetingsOnly; renderMessagesPanels(); });
@@ -1650,7 +1652,7 @@
     document.getElementById('btn-save-bridge').addEventListener('click', () => {
       state.bridgeUrl = document.getElementById('inp-url').value.trim();
       state.bridgeToken = document.getElementById('inp-token').value.trim();
-      saveState(); renderHeaderStatus(); setupPolling(); syncLive(false);
+      saveState(); renderHeaderStatus(); setupPolling(); syncLive(false, true);
     });
     document.getElementById('btn-disconnect').addEventListener('click', () => {
       state.bridgeUrl = ''; state.bridgeToken = ''; state.drafts = []; selectedIds.clear();
